@@ -1,8 +1,6 @@
-// Placeholder until Sushma sends the names.
-export const thanks = "A note from Sushma to her family, teachers and friends.";
-
+// Who made the evening, from Sushma's thank-yous. Photography is to come.
 export const credits = [
-  { role: "Costume", name: "To be confirmed" },
-  { role: "Photography", name: "To be confirmed" },
-  { role: "Volunteers", name: "To be confirmed" },
+  { role: "Costume", name: "Shanthi Shanmugam" },
+  { role: "Henna", name: "Danushri Kumar" },
+  { role: "Backstage", name: "Sushma’s Margam Motomamis" },
 ];

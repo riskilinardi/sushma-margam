@@ -2,6 +2,7 @@ import { Book, type BookPage } from "@/components/book/Book";
 import { CoverPage } from "@/components/book/pages/CoverPage";
 import { GalleryPage } from "@/components/book/pages/GalleryPage";
 import { ItemPage } from "@/components/book/pages/ItemPage";
+import { LetterPage } from "@/components/book/pages/LetterPage";
 import { LyricsPage } from "@/components/book/pages/LyricsPage";
 import { Petals } from "@/components/book/pages/Petals";
 import { ProgrammePage } from "@/components/book/pages/ProgrammePage";
@@ -10,6 +11,7 @@ import { TeachersPage } from "@/components/book/pages/TeachersPage";
 import { ThanksPage } from "@/components/book/pages/ThanksPage";
 import { WishesPage } from "@/components/book/pages/WishesPage";
 import { programme } from "@/content/programme";
+import { letter } from "@/content/thanks";
 
 const pages: BookPage[] = [
   { name: "Cover", content: <CoverPage />, fill: true },
@@ -26,6 +28,14 @@ const pages: BookPage[] = [
   })),
   { name: "Gallery", content: <GalleryPage />, fill: true },
   { name: "Lyrics", content: <LyricsPage />, fill: true },
+  // Her thank-yous. In the contents the first page stands for them all and
+  // the other chapters sit under it.
+  ...letter.map((chapter, index) => ({
+    name: index === 0 ? "Her Thank Yous" : chapter.title,
+    content: <LetterPage chapter={chapter} number={index + 1} />,
+    fill: true,
+    under: index === 0 ? undefined : "Her Thank Yous",
+  })),
   { name: "Thank You", content: <ThanksPage />, over: <Petals /> },
 ];
 

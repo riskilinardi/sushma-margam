@@ -3,10 +3,17 @@ import standing from "@/assets/sushma-standing.jpg";
 import type { EmblemName } from "@/components/ui/Emblem";
 
 export type LyricLine = {
-  // In its own script, where Sushma has given it.
-  original?: string;
   transliteration: string;
   meaning: string;
+  // Sung more than once in a row, where Sushma marks it "(x2)".
+  times?: number;
+};
+
+export type Verse = {
+  // In Nagendra Haraya each verse opens with, and salutes, one syllable of
+  // Na-Ma-Shi-Va-Ya.
+  syllable?: string;
+  lines: LyricLine[];
 };
 
 export type ProgrammeItem = {
@@ -25,21 +32,11 @@ export type ProgrammeItem = {
   composer?: string;
   // On its black studio background, as photographed.
   photo: StaticImageData;
-  // Only the pieces that are sung have lyrics.
-  lyrics?: LyricLine[];
+  lyrics?: Verse[];
 };
 
-// Placeholder words until Sushma sends the real lyrics.
-function sampleLyrics(name: string): LyricLine[] {
-  return [1, 2, 3, 4, 5, 6].map((n) => ({
-    original: `${name}, line ${n} in the original script`,
-    transliteration: `Line ${n} in English letters`,
-    meaning: `What line ${n} means`,
-  }));
-}
-
-// Written by Sushma. Every piece uses the same photo until she sends one
-// for each, and which pieces have lyrics is still a guess.
+// In Sushma's words, from her programme notes. Every piece uses the same
+// photo, and only the songs she has given lyrics for are in the songbook.
 export const programme: ProgrammeItem[] = [
   {
     slug: "pushpanjali",
@@ -62,39 +59,48 @@ export const programme: ProgrammeItem[] = [
     kind: "Prayer",
     tagline: "Remover of obstacles",
     story:
-      "Performed at the beginning to invoke Lord Ganesha as the remover of obstacles, it helps the dancer anchor stability and balance and, as a patron of the arts, ensures a smooth, focused and auspicious journey.",
+      "Performed at the beginning to invoke Lord Ganesha as the remover of obstacles, it helps the dancer anchor stability and balance, and as a patron of the arts, ensures a smooth, focused, and auspicious journey.",
     watch:
-      "The hand gestures (mudras) that depict Ganesha’s trunk, tusk, large ears and his big belly.",
+      "The hand gestures (mudras) that depict Ganesha’s trunk, tusk, large ears, and his big belly.",
     photo: standing,
     lyrics: [
       {
-        transliteration: "Vakratunda Mahakaya Suryakoti Samaprabha",
-        meaning:
-          "O Lord, with the curved trunk and mighty form, whose brilliance equals a million suns",
+        lines: [
+          {
+            transliteration: "Vakratunda Mahakaya Suryakoti Samaprabha",
+            meaning:
+              "O Lord, with the curved trunk and mighty form, whose brilliance equals a million suns",
+          },
+          {
+            transliteration: "Nirvighnam Kuru Me Deva Sarvakaryeshu Sarvada",
+            meaning:
+              "Please make all my undertakings free of obstacles, always",
+          },
+        ],
       },
       {
-        transliteration: "Nirvighnam Kuru Me Deva Sarvakaryeshu Sarvada",
-        meaning: "Please make all my undertakings free of obstacles, always",
-      },
-      {
-        transliteration: "Gajananam Gajananam Bhuta Ganadi Sevitam",
-        meaning:
-          "To the elephant-faced one, who is served and revered by the bhutas (elemental beings) and ganas (celestial attendants)",
-      },
-      {
-        transliteration: "Kapittha Jambu Phala Sara Bhakshitam",
-        meaning:
-          "Who partakes in the essence of Kapittha (wood apple) and Jambu (rose apple, jamun) fruits",
-      },
-      {
-        transliteration: "Uma Sutam Shoka Vinasha Karanam",
-        meaning:
-          "The son of Goddess Uma (Parvathi), who is the destroyer of all sorrows",
-      },
-      {
-        transliteration: "Namami Vighneshvara Pada Pankajam",
-        meaning:
-          "I bow down to the lotus feet of Lord Vighneshvara (the remover of obstacles)",
+        lines: [
+          {
+            transliteration: "Gajananam Gajananam Bhuta Ganadi Sevitam",
+            meaning:
+              "To the elephant-faced one, who is served and revered by the bhutas (elemental beings) and ganas (celestial attendants)",
+          },
+          {
+            transliteration: "Kapittha Jambu Phala Sara Bhakshitam",
+            meaning:
+              "Who partakes in the essence of Kapittha (wood apple) and Jambu (rose apple/jamun) fruits",
+          },
+          {
+            transliteration: "Uma Sutam Shoka Vinasha Karanam",
+            meaning:
+              "The son of Goddess Uma (Parvati), who is the destroyer of all sorrows",
+          },
+          {
+            transliteration: "Namami Vighneshvara Pada Pankajam",
+            meaning:
+              "I bow down to the lotus feet of Lord Vighneshvara (the remover of obstacles)",
+          },
+        ],
       },
     ],
   },
@@ -118,14 +124,86 @@ export const programme: ProgrammeItem[] = [
     kind: "Krishna Shabdam",
     tagline: "An ode to Krishna",
     story:
-      "A Shabdam that is an ode to Lord Krishna, calling on one’s inner mind to devote oneself to him every day, and highlighting key events of his lore.",
+      "A Shabdam that pays homage to Lord Krishna, calling for one’s inner mind to devote oneself to him every day, highlighting key events of his lore.",
     watch:
-      "Hand gestures (mudras) that depict Krishna’s bamboo flute and peacock feather, and cheeky expressions that showcase his playful personality.",
+      "Hand gestures (mudras) that depict Krishna’s bamboo flute, peacock feather, and cheeky expressions that showcase Krishna’s playful personality.",
     raagam: "Yamunakalyani",
     taalam: "Adi",
     composer: "Guru Surajananda",
     photo: standing,
-    lyrics: sampleLyrics("Kannanai Paadu Maname"),
+    lyrics: [
+      {
+        lines: [
+          {
+            transliteration: "Kannanai Paadu Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+          },
+          {
+            transliteration: "Nal Maname Nal Maname",
+            meaning: "O noble mind, O noble mind",
+          },
+          {
+            transliteration: "Kannanai Paadu Nal Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+            times: 2,
+          },
+          {
+            transliteration: "Manivannanai Paadu Anudiname",
+            meaning: "Sing of the one with sapphire-blue hued skin, every day",
+          },
+          {
+            transliteration: "Kannanai Paadu Nal Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+          },
+          {
+            transliteration: "Manninai Unda Balaganai",
+            meaning: "The child who swallowed the sand (earth)",
+          },
+          {
+            transliteration: "Vinniram Konda Gopalanai",
+            meaning: "The shepherd whose colour is like the sky",
+          },
+          {
+            transliteration: "Kannanai Paadu Nal Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+          },
+          {
+            transliteration: "Panninai Kuzhalil Isaittavanai",
+            meaning: "The one who played melodies on his flute",
+          },
+          {
+            transliteration: "Vennaiyai Thirudi Pusittavanai",
+            meaning: "The one who stole and ate the pot of butter",
+          },
+          {
+            transliteration: "Pandavar Nizhalai Irundavanai",
+            meaning:
+              "The one who stood by the Pandavas (5 brothers) like a shadow",
+          },
+          {
+            transliteration: "Pangudan Geetanai Tandavanai",
+            meaning:
+              "He, who bestowed the Bhagavad Gita with grace and fondness",
+          },
+          {
+            transliteration: "Kannanai Paadu Nal Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+          },
+          {
+            transliteration: "Manivannanai Paadu Anudiname",
+            meaning: "Sing of the one with sapphire-blue hued skin, every day",
+          },
+          {
+            transliteration: "Kannanai Paadu Nal Maname",
+            meaning: "O noble mind, sing of Kannan (Krishna)",
+          },
+          {
+            transliteration: "Nal Maname Nal Maname",
+            meaning: "O noble mind, O noble mind",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "unnai-ninaindhu",
@@ -134,14 +212,13 @@ export const programme: ProgrammeItem[] = [
     kind: "Krishna Varnam",
     tagline: "Thinking of you",
     story:
-      "Centres on single-minded devotion and longing for Lord Krishna. As a Varnam, it anchors the Margam by weaving together intricate rhythmic footwork (Jathis) with layered emotional storytelling (Abhinaya), where each recurring line opens up memories and layers of complex feelings.",
+      "Unnai Ninaindhu (“Thinking of You”) centres on single-minded devotion and longing for Lord Krishna. As a Varnam, it anchors the Margam by weaving together intricate rhythmic footwork (Jathis) with layered emotional storytelling (Abhinaya), where each recurring line opens up memories and layers of complex feelings.",
     watch:
-      "How crisp, measured footwork (Jathis and Korvais) alternates with slower expressive passages, where the dancer unpacks the meaning of each line through facial expressions (Rasas) and hand gestures (mudras).",
+      "How crisp, measured footwork (Jathis and Korvais) alternates with slower expressive passages where the dancer unpacks the meaning of each line through facial expressions (Rasas) and hand gestures (mudras).",
     raagam: "Devamanohari",
     taalam: "Adi",
     composer: "Pappanasam Sivan",
     photo: standing,
-    lyrics: sampleLyrics("Unnai Ninaindhu"),
   },
   {
     slug: "nagendra-haraya",
@@ -150,15 +227,150 @@ export const programme: ProgrammeItem[] = [
     kind: "Shiva Stotra",
     tagline: "Five sacred syllables",
     story:
-      "A classic Sanskrit hymn in praise of Lord Shiva, this meditative piece weaves devotion to him around the five sacred syllables Na-Ma-Shi-Va-Ya (Panchakshara). Each verse salutes one syllable while painting a vivid portrait of Shiva.",
-    watch:
-      "Hand gestures (mudras) and stances (sthaanakas) that depict Shiva’s attributes, such as the snakes, the trident, the Ganga and his blue throat.",
+      "A classic Sanskrit hymn in praise of Lord Shiva, this meditative piece weaves devotion to him around the 5 sacred syllables Na-Ma-Shi-Va-Ya (Panchakshara). Each verse salutes one syllable while painting a vivid portrait of Shiva.",
     listen:
-      "The refrain “Tasmai Na/Ma/Shi/Va/Ya karaya Namah Shivaya” at the end of each verse.",
+      "The recurring refrain Tasmai [Na/Ma/Shi/Va/Ya] Karaya Namah Shivaya at the end of each verse.",
+    watch:
+      "Hand gestures (mudras) and stances (sthaanakas) to depict Shiva’s attributes (e.g. snakes, trident, the Ganga, blue throat).",
     taalam: "Khanda Chapu",
     composer: "Adi Shankaracharya",
     photo: standing,
-    lyrics: sampleLyrics("Nagendra Haraya"),
+    lyrics: [
+      {
+        syllable: "Na",
+        lines: [
+          {
+            transliteration: "Nagendra Haraya Trilochanaya",
+            meaning:
+              "He, who has the king of snakes as his garland and who has 3 eyes",
+          },
+          {
+            transliteration: "Bhasmangaragaya Maheswaraya",
+            meaning:
+              "He, whose body is smeared with sacred ashes and who is the Great Lord",
+          },
+          {
+            transliteration: "Nityaya Suddhaya Digambaraya",
+            meaning:
+              "He, who is eternal, who is ever pure with the 4 directions as his clothes",
+          },
+          {
+            transliteration: "Tasmai Na Karaya Namah Shivaya",
+            meaning:
+              "Salutations to Shiva, who is represented by the syllable ‘Na’",
+          },
+        ],
+      },
+      {
+        syllable: "Ma",
+        lines: [
+          {
+            transliteration: "Mandakini Salila Chandana Charchitaya",
+            meaning:
+              "He, who is worshipped with water from the Mandakini River and is smeared with sandalwood paste",
+          },
+          {
+            transliteration: "Nandisvara Pramathanatha Maheswaraya",
+            meaning:
+              "He, who is Nandi’s Lord and of the ghosts & goblins, the Great Lord",
+          },
+          {
+            transliteration: "Mandara Pushpa Bahupushpa Supujitaya",
+            meaning:
+              "He, who is worshipped with Mandara and many other flowers",
+          },
+          {
+            transliteration: "Tasmai Ma Karaya Namah Shivaya",
+            meaning:
+              "Salutations to Shiva, who is represented by the syllable ‘Ma’",
+          },
+        ],
+      },
+      {
+        syllable: "Shi",
+        lines: [
+          {
+            transliteration: "Shivaya Gauri Vadanabja Brinda",
+            meaning:
+              "He, who is auspicious and who is the newly risen sun, causing Gauri’s lotus-face to blossom",
+          },
+          {
+            transliteration: "Suryaya Dakshadhvara Nashakaya",
+            meaning: "He, who is the destroyer of Daksha’s sacrifice",
+          },
+          {
+            transliteration: "Sri Nilakanthaya Vrishadhvajaya",
+            meaning: "He, whose throat is blue and whose emblem is a bull",
+          },
+          {
+            transliteration: "Tasmai Shi Karaya Namah Shivaya",
+            meaning:
+              "Salutations to Shiva, who is represented by the syllable ‘Shi’",
+          },
+        ],
+      },
+      {
+        syllable: "Va",
+        lines: [
+          {
+            transliteration: "Vashishtha Kumbhodbhava Gautamarya",
+            meaning:
+              "He, who is worshipped by the best and most respected sages – Vashishtha, Agastya, and Gautama",
+          },
+          {
+            transliteration: "Munindra Devarchita Shekharaya",
+            meaning: "And also by the Gods, and who is the universe’s crown",
+          },
+          {
+            transliteration: "Chandrarka Vaishvanara Lochanaya",
+            meaning: "He, who has the moon, sun, and fire as his 3 eyes",
+          },
+          {
+            transliteration: "Tasmai Va Karaya Namah Shivaya",
+            meaning:
+              "Salutations to Shiva, who is represented by the syllable ‘Va’",
+          },
+        ],
+      },
+      {
+        syllable: "Ya",
+        lines: [
+          {
+            transliteration: "Yagna Svarupaya Jatadharaya",
+            meaning:
+              "He, who embodies Yagna (sacrifice) and who has matted locks",
+          },
+          {
+            transliteration: "Pinaka Hastaya Sanatanaya",
+            meaning: "He, who has the Pinaka bow in his hand and is eternal",
+          },
+          {
+            transliteration: "Divyaya Devaya Digambaraya",
+            meaning:
+              "He, who is divine, who is the shining one, and has the 4 directions as his clothes",
+          },
+          {
+            transliteration: "Tasmai Ya Karaya Namah Shivaya",
+            meaning:
+              "Salutations to Shiva, who is represented by the syllable ‘Ya’",
+          },
+        ],
+      },
+      {
+        lines: [
+          {
+            transliteration: "Panchaksharamidam Punyam Yah Pathechchiva",
+            meaning:
+              "He, who recites this sacred 5-syllable hymn in the presence of Lord Shiva",
+          },
+          {
+            transliteration: "Sannidhau Shivalokamavapnoti Shivena Saha Modate",
+            meaning:
+              "Attains the divine abode of Shiva and rejoices in the eternal bliss with Him",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "bala-gopala",
@@ -167,14 +379,60 @@ export const programme: ProgrammeItem[] = [
     kind: "Krishna",
     tagline: "Krishna, the protector",
     story:
-      "A richly detailed portrait of Lord Krishna as an ocean of compassion, valour, and the supreme protector of the universe. Through Sanskrit imagery, the composition melds his tender, playful grace with his heroic strength as a cosmic guardian of his devotees.",
+      "A richly detailed portrait of Lord Krishna, this piece praises Lord Krishna as an ocean of compassion, valour, and the supreme protector of the universe. Through Sanskrit imagery, the composition fluidly melds his tender, playful grace with his heroic strength as a cosmic guardian and protector of his devotees.",
     watch:
-      "Hand gestures (mudras) that depict Krishna’s bamboo flute, and how the dancer shifts between soft, fluid expressions and bold, intense movements when the music recounts his battle against tyranny.",
+      "Hand gestures (mudras) that depict Krishna’s bamboo flute, and how the dancer constantly shifts between softer and fluid gestures & expressions, and bolder & intense movements when the music recounts Krishna’s battle against tyranny.",
     raagam: "Bhairavi",
     taalam: "Adi",
     composer: "Sri Muthuswami Dikshitar",
     photo: standing,
-    lyrics: sampleLyrics("Bala Gopala"),
+    lyrics: [
+      {
+        lines: [
+          {
+            transliteration: "Balagopala Palayashu Mam",
+            meaning: "O Lord Krishna, protect me",
+          },
+          {
+            transliteration: "Bhaktavatsala Kripajaladhe Hari",
+            meaning:
+              "You’re the ocean of compassion and mercy, guiding your devotees",
+          },
+          {
+            transliteration:
+              "Chanura Mallahara Nipunathara Charana Nihata Shakatasura Murahara",
+            meaning:
+              "O skilled vanquisher of Chanura (wrestler), whose foot struck down Shakatasura (demon)",
+          },
+          {
+            transliteration: "Manikya Makutahara Valayadhara",
+            meaning:
+              "O wearer of ruby-encrusted crown, necklace, and bracelets",
+          },
+          {
+            transliteration: "Mattebha Kumbha Bhedana Patutara",
+            meaning: "O splitter of the mad fortress of the mad elephant",
+          },
+          {
+            transliteration: "Apahata Kamsasura Hata Bhusura",
+            meaning:
+              "O destroyer of Kamsa (tyrant king), honoured by the virtuous",
+          },
+          {
+            transliteration:
+              "Drona Karna Duryodhanadi Hara Draupadi Mana Samraksana-kara",
+            meaning:
+              "O destroyer of Drona, Karna, Duryodhana, O protector of Draupadi’s dignity",
+          },
+          {
+            transliteration:
+              "Vainika Gayaka Guruguha Nuta Pura Vairi Vihita Gopika Manohara",
+            meaning:
+              "O adored by veena players, singers, and by Guruguha (poet), O beloved stealer of Gopikas’ hearts, bestowed by Shiva’s grace",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "bho-shambho",
@@ -183,14 +441,13 @@ export const programme: ProgrammeItem[] = [
     kind: "Shiva Keertanam",
     tagline: "The Lord of Dance",
     story:
-      "A Keertanam that acts as an ecstatic call to Lord Shiva in his cosmic form as Nataraja, the Lord of Dance. It traces a longing to move beyond worldly boundaries and merge with Shiva’s boundless cosmic presence, all through the dancer’s movement and devotional aura.",
+      "A Keertanam that acts as an ecstatic call to Lord Shiva in his cosmic form as Nataraja, the Lord of Dance. This piece traces a longing to move beyond worldly boundaries and merge with Shiva’s boundless cosmic presence, all through the dancer’s movement and devotional aura.",
     watch:
-      "Gestures and postures that mirror calling out and seeking divine guidance and union, and the hand gestures (mudras) and stances (sthaanakas) that depict Shiva’s attributes, such as the snakes, the trident, the Ganga and his blue throat.",
+      "Gestures and postures that mirror calling out and seeking divine guidance and union. Also, watch for hand gestures (mudras) and stances (sthaanakas) to depict Shiva’s attributes (e.g. snakes, trident, the Ganga, blue throat).",
     raagam: "Revathi",
     taalam: "Adi",
     composer: "Swami Dayananda Saraswati",
     photo: standing,
-    lyrics: sampleLyrics("Bho Shambho"),
   },
   {
     slug: "thillana",
@@ -199,14 +456,13 @@ export const programme: ProgrammeItem[] = [
     kind: "Finale",
     tagline: "A jubilant finale",
     story:
-      "Driven by lively rhythmic syllables and melodic phrases, this piece celebrates speed, sculptural geometry and musical interplay, pausing briefly for a poetic tribute to Lord Rama before surging to a jubilant finish.",
+      "Driven by lively rhythmic syllables and melodic phrases, this piece celebrates speed, sculptural geometry, and musical interplay, pausing briefly for a poetic tribute to Lord Rama before surging to a jubilant finish.",
     watch:
-      "The visual symmetry of the choreography: clean pathways, brisk turns and sudden freezes into poses. Also the hand gestures (mudras) that depict Lord Rama’s bow and arrow.",
+      "Visual symmetry of the choreography: clean pathways, brisk turns, and sudden freezes into poses. Also, watch for hand gestures (mudras) that depict attributes of Lord Rama, specifically his bow and arrow.",
     raagam: "Amrithavarshini",
     taalam: "Adi",
     composer: "Madurai N. Krishna",
     photo: standing,
-    lyrics: sampleLyrics("Thillana"),
   },
   {
     slug: "mangalam",
@@ -215,12 +471,12 @@ export const programme: ProgrammeItem[] = [
     kind: "Closing",
     tagline: "An auspicious farewell",
     story:
-      "The traditional concluding item, offering deep gratitude and an auspicious farewell to close the performance.",
+      "The traditional concluding item offering deep gratitude and an auspicious farewell to close the performance.",
     photo: standing,
   },
 ];
 
 export const songs = programme.filter(
-  (item): item is ProgrammeItem & { lyrics: LyricLine[] } =>
+  (item): item is ProgrammeItem & { lyrics: Verse[] } =>
     item.lyrics !== undefined,
 );

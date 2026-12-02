@@ -80,12 +80,12 @@ export function ItemPage({ item, number }: ItemPageProps) {
           <p data-settle className="mt-3 pl-3.5 leading-snug text-ivory/90">
             {item.story}
           </p>
-          {item.watch && <Callout label="Watch for">{item.watch}</Callout>}
           {item.listen && <Callout label="Listen for">{item.listen}</Callout>}
+          {item.watch && <Callout label="Watch for">{item.watch}</Callout>}
           {item.lyrics && (
             <LyricsLink
               slug={item.slug}
-              opening={item.lyrics[0].transliteration}
+              opening={item.lyrics[0].lines[0].transliteration}
             />
           )}
         </div>

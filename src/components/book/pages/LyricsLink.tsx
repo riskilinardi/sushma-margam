@@ -1,6 +1,7 @@
 "use client";
 
-import { useBook } from "../Book";
+import { useEffect } from "react";
+import { useBook, useIsCurrent } from "../Book";
 import { chooseSong } from "./LyricsPage";
 
 type LyricsLinkProps = {
@@ -11,17 +12,18 @@ type LyricsLinkProps = {
 // The song's opening words, then a quiet invitation to read the rest.
 export function LyricsLink({ slug, opening }: LyricsLinkProps) {
   const { goTo } = useBook();
+  const current = useIsCurrent();
 
-  function open() {
-    chooseSong(slug);
-    goTo("Lyrics");
-  }
+  // However the lyrics are reached, they open on the last song read about.
+  useEffect(() => {
+    if (current) chooseSong(slug);
+  }, [current, slug]);
 
   return (
     <button
       type="button"
       data-settle
-      onClick={open}
+      onClick={() => goTo("Lyrics")}
       className="group mt-4 ml-3.5 block text-left"
     >
       <span className="block text-ivory/75 italic">“{opening}…”</span>

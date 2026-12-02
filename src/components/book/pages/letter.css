@@ -1,0 +1,54 @@
+/* Her thank-yous arrive one at a time, slower than the rest of the book,
+   and the gold rule beside her words is drawn down as each one does. */
+.letter-words {
+  position: relative;
+}
+
+.letter-words::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.25em;
+  left: 0;
+  width: 1px;
+  background: rgb(176 138 62 / 0.7);
+  transform-origin: top;
+}
+
+.leaf[data-settle="play"] .leaf-front .letter-entry[data-settle] {
+  animation-duration: 0.9s;
+  animation-delay: calc(var(--settle-index) * 220ms + 200ms);
+}
+
+.leaf[data-settle="pending"] .letter-words::before {
+  scale: 1 0;
+}
+
+.leaf[data-settle="play"] .letter-words::before {
+  animation: draw-down 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(var(--settle-index) * 220ms + 450ms);
+}
+
+/* More below: the mark arrives once her words have, then bobs gently. */
+.letter-more {
+  animation:
+    letter-more-in 0.6s ease-out 1.4s both,
+    letter-more-bob 1.4s ease-in-out 2s infinite alternate;
+}
+
+@keyframes letter-more-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes letter-more-bob {
+  to {
+    translate: 0 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf[data-settle] .letter-words::before {
+    animation: none;
+  }
+}

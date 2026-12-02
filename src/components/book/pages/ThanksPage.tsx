@@ -1,5 +1,5 @@
 import { Lamp } from "@/components/ui/Lamp";
-import { credits, thanks } from "@/content/credits";
+import { credits } from "@/content/credits";
 import { event } from "@/content/event";
 import { Page } from "./Page";
 import { labelClass } from "./PageHeading";
@@ -12,13 +12,9 @@ export function ThanksPage() {
       title="Thank You for Joining Us"
       className="max-w-md lg:max-w-2xl"
     >
-      <p data-settle className="text-lg text-balance text-ivory/85">
-        {thanks}
-      </p>
-
       {/* Set like the credits in a printed programme: roles to the left of
           the centre line, names to the right. */}
-      <dl className="mt-6 space-y-2">
+      <dl className="space-y-2">
         {credits.map(({ role, name }) => (
           <div
             key={role}
