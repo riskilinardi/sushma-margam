@@ -74,8 +74,11 @@
     repeat-x center / auto 100%;
 }
 
+/* The gradient is a line tall and repeats, so a title that wraps is gilded
+   the same on every line instead of darkening down the whole block. */
 @utility text-gilded {
   background-image: var(--gilded);
+  background-size: 100% 1lh;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

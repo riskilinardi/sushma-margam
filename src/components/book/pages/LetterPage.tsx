@@ -1,8 +1,6 @@
-"use client";
-
-import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter, Thanks } from "@/content/thanks";
 import { PageHeading } from "./PageHeading";
+import { Reading } from "./Reading";
 import "./letter.css";
 
 const NUMERALS = ["I", "II", "III", "IV"];
@@ -15,74 +13,23 @@ type LetterPageProps = {
 // A page of Sushma's thank-yous. On a phone each name sits above her words;
 // on a wide screen the names stand to the left of a gold rule, as credits do
 // in a printed programme. A chapter that runs longer than the screen
-// scrolls rather than shrinking her words, with a mark at the foot while
-// there is more to read.
+// scrolls rather than shrinking her words.
 export function LetterPage({ chapter, number }: LetterPageProps) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const more = useMoreBelow(scroller);
-
-  function readOn() {
-    const box = scroller.current!;
-    box.scrollBy({ top: box.clientHeight * 0.7, behavior: "smooth" });
-  }
-
   return (
-    <>
-      <div ref={scroller} className="page-scroll flex h-full flex-col">
-        <div className="mx-auto my-auto w-full max-w-md py-5 lg:max-w-3xl">
-          <PageHeading
-            eyebrow={`From Sushma · ${NUMERALS[number - 1]}`}
-            title={chapter.title}
-          />
-          <ul className="mt-7 space-y-6 lg:mt-10 lg:space-y-8">
-            {chapter.thanks.map((thanks) => (
-              <Entry key={thanks.to} thanks={thanks} />
-            ))}
-          </ul>
-        </div>
+    <Reading className="relative h-full">
+      <div className="mx-auto my-auto w-full max-w-md py-5 lg:max-w-3xl">
+        <PageHeading
+          eyebrow={`From Sushma · ${NUMERALS[number - 1]}`}
+          title={chapter.title}
+        />
+        <ul className="mt-7 space-y-6 lg:mt-10 lg:space-y-8">
+          {chapter.thanks.map((thanks) => (
+            <Entry key={thanks.to} thanks={thanks} />
+          ))}
+        </ul>
       </div>
-      {more && (
-        <button
-          type="button"
-          aria-label="Read on"
-          onClick={readOn}
-          className="letter-more absolute inset-x-0 bottom-0 mx-auto grid size-8 place-items-center text-gold-200"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-          >
-            <path d="M3 6l5 5 5-5" />
-          </svg>
-        </button>
-      )}
-    </>
+    </Reading>
   );
-}
-
-// Whether part of the page is still below the fold.
-function useMoreBelow(scroller: RefObject<HTMLDivElement | null>) {
-  const [more, setMore] = useState(false);
-
-  useEffect(() => {
-    const box = scroller.current!;
-    const check = () =>
-      setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 8);
-    const observer = new ResizeObserver(check);
-    observer.observe(box);
-    observer.observe(box.firstElementChild!);
-    box.addEventListener("scroll", check, { passive: true });
-    return () => {
-      observer.disconnect();
-      box.removeEventListener("scroll", check);
-    };
-  }, [scroller]);
-
-  return more;
 }
 
 function Entry({ thanks }: { thanks: Thanks }) {

@@ -20,6 +20,18 @@
   animation: parampara-run 1s cubic-bezier(0.45, 0, 0.55, 1) var(--at) both;
 }
 
+/* On a wide screen the line runs across, so the light does too. */
+@media (width >= 64rem) {
+  .parampara-spark {
+    top: 50%;
+    left: 0;
+  }
+
+  .leaf[data-settle="play"] .parampara-spark {
+    animation-name: parampara-across;
+  }
+}
+
 /* The thread stays lit behind the light, and its knot flares as the light
    passes through. */
 .leaf[data-settle="play"] .parampara-line {
@@ -50,6 +62,21 @@
   }
   to {
     top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes parampara-across {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
     opacity: 0;
   }
 }

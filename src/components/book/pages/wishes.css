@@ -4,18 +4,31 @@
   transform-origin: center;
 }
 
-/* While the page turns the arch waits unlit; then the lamps catch in turn,
-   each flaring as it does, like the ring of lamps on the cover. */
+/* While the page turns the arch waits unlit. Then a light climbs it from
+   both feet to the top and is gone, and each lamp catches as the light
+   reaches it, flaring as it does, like the ring of lamps on the cover. */
 .leaf[data-settle="pending"] .wish-lamp {
   opacity: 0;
 }
 
 .leaf[data-settle="play"] .wish-lamp {
-  animation: wish-catch 0.8s ease-out calc(var(--k) * 22ms + 0.5s) both;
+  animation: wish-catch 0.8s ease-out calc(var(--height) * 1.6s + 0.5s) both;
 }
 
 .leaf[data-settle="play"] .wish-lamp[data-live] {
   animation-delay: 0s;
+}
+
+.wish-climb {
+  stroke: #ffe7b0;
+  stroke-width: 0.7;
+  stroke-dasharray: 1;
+  opacity: 0;
+}
+
+/* It climbs for the first 60% of the time, 1.6s, then fades. */
+.leaf[data-settle="play"] .wish-climb {
+  animation: wish-climb 2.67s linear 0.5s both;
 }
 
 @keyframes wish-catch {
@@ -27,5 +40,20 @@
   25% {
     opacity: 1;
     scale: 2.2;
+  }
+}
+
+@keyframes wish-climb {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
   }
 }

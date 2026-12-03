@@ -14,7 +14,7 @@ export function Page({ eyebrow, title, className = "", children }: PageProps) {
   return (
     <div className={`mx-auto text-center ${className}`}>
       <PageHeading eyebrow={eyebrow} title={title} />
-      <div className="pt-6">{children}</div>
+      <div className="pt-6 lg:pt-8">{children}</div>
     </div>
   );
 }

@@ -29,7 +29,7 @@ function split(ms: number) {
 }
 
 const labelClass =
-  "font-display text-[0.55rem] tracking-[0.35em] text-gold-200/85 uppercase lg:text-[0.6rem]";
+  "font-display text-[0.6rem] tracking-[0.35em] text-gold-200/85 uppercase lg:text-[0.65rem]";
 
 type CountdownProps = {
   to: Date;

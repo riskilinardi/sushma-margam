@@ -10,6 +10,14 @@ import { WishLamps } from "./WishLamps";
 const fieldClass =
   "mt-1.5 block w-full rounded-sm border border-gold-500/30 bg-maroon-900/70 px-3 py-2.5 text-base text-ivory placeholder:text-ivory/40 focus:border-gold-200 focus:outline-none";
 
+// On a wide screen the wishes stand in up to three columns, no more than
+// there are wishes, so the first one or two still sit in the middle.
+function columnsFor(count: number) {
+  if (count >= 3) return "lg:max-w-5xl lg:columns-3";
+  if (count === 2) return "lg:max-w-3xl lg:columns-2";
+  return "lg:max-w-md";
+}
+
 // The guestbook. Wishes arrive live, each lighting a lamp on the arch over
 // the heading; guests can write once it is opened from /admin on the day,
 // and the wishes stay after it closes.
@@ -18,9 +26,10 @@ export function WishesPage() {
   const [writing, setWriting] = useState(false);
   // After the evening the guestbook is closed and its wishes stay.
   const over = !open && Boolean(wishes?.length);
+  const count = wishes?.length ?? 0;
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col text-center">
+    <div className="mx-auto flex h-full max-w-md flex-col text-center lg:max-w-5xl">
       {/* The arch of lamps stands on the heading's ornament. */}
       <div className="relative pt-12 lg:pt-24">
         <WishLamps
@@ -29,7 +38,10 @@ export function WishesPage() {
         />
         <PageHeading eyebrow="Guestbook" title="Wishes" />
       </div>
-      <p data-settle className="mt-3 text-lg text-balance text-ivory/75 italic">
+      <p
+        data-settle
+        className="mx-auto mt-3 max-w-md text-lg text-balance text-ivory/75 italic"
+      >
         {over
           ? "Words left for Sushma on her big night."
           : "Leave a few words for Sushma on her big night."}
@@ -37,7 +49,7 @@ export function WishesPage() {
       </p>
 
       {open && (
-        <div data-settle className="mt-5 shrink-0">
+        <div data-settle className="mx-auto mt-5 w-full max-w-md shrink-0">
           {writing ? (
             <WishForm
               onSent={(wish) => {
@@ -61,32 +73,34 @@ export function WishesPage() {
       {!open && wishes?.length === 0 ? (
         <Closed />
       ) : (
-        <ul className="page-scroll mt-2 min-h-0 flex-1 pb-4">
-          {wishes?.map((wish, index) => (
-            <li
-              key={wish.id}
-              className="animate-[settle-rise_0.6s_cubic-bezier(0.2,0.7,0.2,1)_both] pt-5"
-            >
-              {index > 0 && (
+        // Columns on a list of their own, so it grows downwards and scrolls
+        // instead of spilling into more columns to the side.
+        <div className="page-scroll mt-2 min-h-0 flex-1 pb-4 lg:mt-6">
+          <ul className={`mx-auto lg:gap-12 ${columnsFor(count)}`}>
+            {wishes?.map((wish) => (
+              <li
+                key={wish.id}
+                className="group animate-[settle-rise_0.6s_cubic-bezier(0.2,0.7,0.2,1)_both] break-inside-avoid pt-5 lg:pt-0 lg:pb-7"
+              >
+                <p className="text-lg leading-snug whitespace-pre-line">
+                  {wish.message}
+                </p>
+                <p className="mt-2 font-display text-[0.65rem] tracking-[0.25em] text-gold-200 uppercase lg:text-xs">
+                  {wish.name}
+                </p>
                 <span
                   aria-hidden="true"
-                  className="mx-auto mb-5 block size-1.5 rotate-45 bg-gold-500/60"
+                  className="mx-auto mt-5 block size-1.5 rotate-45 bg-gold-500/60 group-last:hidden lg:mt-4 lg:group-last:block"
                 />
-              )}
-              <p className="text-lg leading-snug whitespace-pre-line">
-                {wish.message}
-              </p>
-              <p className="mt-2 font-display text-[0.65rem] tracking-[0.25em] text-gold-200 uppercase">
-                {wish.name}
-              </p>
-            </li>
-          ))}
-          {open && wishes?.length === 0 && (
-            <li className="pt-6 text-ivory/70 italic">
-              The first wishes will appear here.
-            </li>
-          )}
-        </ul>
+              </li>
+            ))}
+            {open && count === 0 && (
+              <li className="pt-6 text-ivory/70 italic">
+                The first wishes will appear here.
+              </li>
+            )}
+          </ul>
+        </div>
       )}
     </div>
   );

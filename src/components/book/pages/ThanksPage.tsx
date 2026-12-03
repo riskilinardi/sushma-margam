@@ -14,27 +14,27 @@ export function ThanksPage() {
     >
       {/* Set like the credits in a printed programme: roles to the left of
           the centre line, names to the right. */}
-      <dl className="space-y-2">
+      <dl className="space-y-2 lg:space-y-3">
         {credits.map(({ role, name }) => (
           <div
             key={role}
             data-settle
-            className="grid grid-cols-2 items-baseline gap-x-4"
+            className="grid grid-cols-2 items-baseline gap-x-4 lg:gap-x-6"
           >
             <dt className={`text-right ${labelClass}`}>{role}</dt>
-            <dd className="text-left">{name}</dd>
+            <dd className="text-left lg:text-xl">{name}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="relative mx-auto mt-6 w-fit">
+      <div className="relative mx-auto mt-6 w-fit lg:mt-8">
         <div
           aria-hidden="true"
-          className="absolute top-[28%] left-1/2 size-44 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_190_110/0.22),transparent)]"
+          className="absolute top-[28%] left-1/2 size-44 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_190_110/0.22),transparent)] lg:size-60"
         />
-        <Lamp lit className="relative h-24" />
+        <Lamp lit className="relative h-24 lg:h-32" />
       </div>
-      <footer data-settle className="mt-3 text-sm text-ivory/70">
+      <footer data-settle className="mt-3 text-sm text-ivory/70 lg:text-base">
         <p>
           {event.title} · {event.dancer} · {event.startsAt.getFullYear()}
         </p>

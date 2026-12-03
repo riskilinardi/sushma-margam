@@ -1,5 +1,7 @@
-// Placeholder until Sushma sends her bio and photos.
+// Placeholder until Sushma sends her bio and photos. Until then the page is
+// left out of the book; set ready once they're in.
 export const story = {
+  ready: false,
   photos: [
     { alt: "Sushma at her first dance", caption: "Her first dance" },
     { alt: "Sushma today", caption: "Today" },

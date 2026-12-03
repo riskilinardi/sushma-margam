@@ -15,8 +15,10 @@ type ItemPageProps = {
 
 // One page for each piece: her photo on its own black studio background,
 // lit from above like a stage, with the piece's emblem in the corner and
-// what the piece is and what to watch for beneath her. Longer write-ups
-// scroll; the heading always starts in the same place.
+// what the piece is and what to watch for beneath her. On a phone the words
+// rise over her as they're scrolled, and the stage dims behind them; on a
+// wide screen they stand beside her. The heading always starts in the same
+// place.
 export function ItemPage({ item, number }: ItemPageProps) {
   const facts = [
     { term: "Raagam", value: item.raagam },
@@ -45,7 +47,7 @@ export function ItemPage({ item, number }: ItemPageProps) {
       />
 
       <Reading className="piece-text">
-        <div className="lg:my-auto">
+        <div className="piece-words lg:text-lg">
           <header data-settle className="border-l border-gold-500/70 pl-3">
             <p className={labelClass}>
               {String(number).padStart(2, "0")} · {item.kind}
@@ -56,7 +58,7 @@ export function ItemPage({ item, number }: ItemPageProps) {
             >
               {item.name}
             </h2>
-            <p className="mt-0.5 text-lg text-gold-200 italic">
+            <p className="mt-0.5 text-lg text-gold-200 italic lg:mt-1 lg:text-xl">
               {item.tagline}
             </p>
           </header>
@@ -68,7 +70,7 @@ export function ItemPage({ item, number }: ItemPageProps) {
             >
               {facts.map(({ term, value }) => (
                 <div key={term}>
-                  <dt className="font-display text-[0.55rem] tracking-[0.28em] text-gold-200/85 uppercase">
+                  <dt className="font-display text-[0.62rem] tracking-[0.25em] text-gold-200/85 uppercase">
                     {term}
                   </dt>
                   <dd className="mt-0.5 leading-tight">{value}</dd>
@@ -101,7 +103,7 @@ function Callout({ label, children }: { label: string; children: ReactNode }) {
       data-settle
       className="mt-3 ml-3.5 border-l-2 border-gold-500 bg-linear-to-r from-gold-500/12 to-gold-500/3 px-3 py-2"
     >
-      <p className="font-display text-[0.58rem] tracking-[0.3em] text-gold-200 uppercase">
+      <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-200 uppercase">
         {label}
       </p>
       <p className="mt-0.5 leading-snug text-ivory/90">{children}</p>

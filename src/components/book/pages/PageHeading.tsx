@@ -23,4 +23,4 @@ export function PageHeading({ eyebrow, title }: PageHeadingProps) {
 }
 
 export const labelClass =
-  "font-display text-[0.65rem] tracking-[0.3em] text-gold-200 uppercase";
+  "font-display text-[0.65rem] tracking-[0.3em] text-gold-200 uppercase lg:text-xs";
