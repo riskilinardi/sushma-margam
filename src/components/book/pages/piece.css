@@ -1,7 +1,33 @@
 /* A piece's page: her photo on its black studio background, fading into
    that black below her, where the text sits. */
 .piece-photo {
+  container-type: size;
   mask-image: linear-gradient(#000 34%, transparent 54%);
+}
+
+/* The photo is placed on the stage rather than cropped to fill it: its
+   backdrop is black, so it can sit anywhere, its edges melting into the
+   page. Where she is in it comes with the photo (see piece-photos.ts). On a
+   phone her face, or what should show above the words, sits on the centre
+   line, under the stage light, at the same height on every page. */
+.piece-photo img {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  width: calc(var(--zoom) * 100%);
+  max-width: none;
+  height: auto;
+  translate: calc(var(--at-x) * -100%) calc(var(--at-y) * -100%);
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 5%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+
+/* Where the stage light lands: a soft pool on the floor at her feet. Only
+   a wide screen shows her feet. */
+.piece-floor {
+  display: none;
 }
 
 /* A stage light from above: a soft warm cone falling on her. */
@@ -44,13 +70,76 @@
   padding: 45cqh 1rem 0;
 }
 
+/* Mangalam on a phone: her whole figure, so the bells she is untying can
+   be seen, with the words beneath her. */
+@media (width < 64rem) {
+  .piece[data-whole] .piece-photo {
+    mask-image: linear-gradient(#000 60%, transparent 70%);
+  }
+
+  .piece[data-whole] .piece-photo img {
+    top: 3.5%;
+    width: auto;
+    height: min(
+      calc(60cqh / var(--figure-height)),
+      calc(94cqw / (var(--figure-width) * var(--aspect)))
+    );
+    translate: calc(var(--figure-x) * -100%) calc(var(--figure-top) * -100%);
+  }
+
+  .piece[data-whole] .piece-words {
+    padding-top: 66cqh;
+  }
+}
+
 @media (width >= 64rem) {
+  /* Her whole figure, as tall as the stage beside the words allows and no
+     wider than it, centred under the light. */
   .piece-photo {
+    --height: min(
+      calc(86cqh / var(--figure-height)),
+      calc(90cqw / (var(--figure-width) * var(--aspect)))
+    );
     right: 52%;
-    mask-image:
-      linear-gradient(to right, #000 72%, transparent),
-      linear-gradient(#000 70%, transparent);
-    mask-composite: intersect;
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+
+  .piece-photo img {
+    top: 50%;
+    width: auto;
+    height: var(--height);
+    translate: calc(var(--figure-x) * -100%) calc(var(--figure-y) * -100%);
+  }
+
+  /* A photo that cuts her off at the foot runs off the foot of the page. */
+  .piece[data-cut] .piece-photo {
+    --height: min(
+      calc(93cqh / var(--figure-height)),
+      calc(90cqw / (var(--figure-width) * var(--aspect)))
+    );
+  }
+
+  .piece[data-cut] .piece-photo img {
+    top: auto;
+    bottom: 0;
+    translate: calc(var(--figure-x) * -100%) 0;
+  }
+
+  .piece-floor {
+    display: block;
+    position: absolute;
+    top: calc(50% + var(--figure-height) * var(--height) / 2);
+    left: 50%;
+    width: calc(var(--figure-width) * var(--aspect) * var(--height) * 1.15);
+    height: 10cqh;
+    translate: -50% -50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 214 160 / 0.13),
+      transparent
+    );
+    mix-blend-mode: screen;
+    filter: blur(4px);
   }
 
   .piece-light {
@@ -65,8 +154,19 @@
     content: none;
   }
 
+  /* The words are centred beside her, but never start up under the
+     emblem in the corner. */
+  .piece-text .reading::before,
+  .piece-text .reading::after {
+    content: "";
+    flex: 1 0 0;
+  }
+
+  .piece-text .reading::before {
+    min-height: 5.5rem;
+  }
+
   .piece-words {
-    margin-block: auto;
     padding: 0;
   }
 }

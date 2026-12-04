@@ -1,6 +1,5 @@
-import type { StaticImageData } from "next/image";
-import standing from "@/assets/sushma-standing.jpg";
 import type { EmblemName } from "@/components/ui/Emblem";
+import { piecePhotos, type PiecePhoto } from "./piece-photos";
 
 export type LyricLine = {
   transliteration: string;
@@ -30,13 +29,12 @@ export type ProgrammeItem = {
   raagam?: string;
   taalam?: string;
   composer?: string;
-  // On its black studio background, as photographed.
-  photo: StaticImageData;
+  photo: PiecePhoto;
   lyrics?: Verse[];
 };
 
-// In Sushma's words, from her programme notes. Every piece uses the same
-// photo, and only the songs she has given lyrics for are in the songbook.
+// In Sushma's words, from her programme notes, each with her photo for the
+// piece. Only the songs she has given lyrics for are in the songbook.
 export const programme: ProgrammeItem[] = [
   {
     slug: "pushpanjali",
@@ -50,7 +48,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Nattai",
     taalam: "Adi",
     composer: "Murali Pavithran",
-    photo: standing,
+    photo: piecePhotos.pushpanjali,
   },
   {
     slug: "ganesha-shlokam",
@@ -62,7 +60,7 @@ export const programme: ProgrammeItem[] = [
       "Performed at the beginning to invoke Lord Ganesha as the remover of obstacles, it helps the dancer anchor stability and balance, and as a patron of the arts, ensures a smooth, focused, and auspicious journey.",
     watch:
       "The hand gestures (mudras) that depict Ganesha’s trunk, tusk, large ears, and his big belly.",
-    photo: standing,
+    photo: piecePhotos.ganeshaShlokam,
     lyrics: [
       {
         lines: [
@@ -115,7 +113,7 @@ export const programme: ProgrammeItem[] = [
     watch: "Clean lines and rhythmic precision.",
     raagam: "Hindolam",
     taalam: "Adi",
-    photo: standing,
+    photo: piecePhotos.jathiswaram,
   },
   {
     slug: "kannanai-paadu-maname",
@@ -130,7 +128,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Yamunakalyani",
     taalam: "Adi",
     composer: "Guru Surajananda",
-    photo: standing,
+    photo: piecePhotos.kannanaiPaaduManame,
     lyrics: [
       {
         lines: [
@@ -218,7 +216,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Devamanohari",
     taalam: "Adi",
     composer: "Pappanasam Sivan",
-    photo: standing,
+    photo: piecePhotos.unnaiNinaindhu,
   },
   {
     slug: "nagendra-haraya",
@@ -234,7 +232,7 @@ export const programme: ProgrammeItem[] = [
       "Hand gestures (mudras) and stances (sthaanakas) to depict Shiva’s attributes (e.g. snakes, trident, the Ganga, blue throat).",
     taalam: "Khanda Chapu",
     composer: "Adi Shankaracharya",
-    photo: standing,
+    photo: piecePhotos.nagendraHaraya,
     lyrics: [
       {
         syllable: "Na",
@@ -385,7 +383,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Bhairavi",
     taalam: "Adi",
     composer: "Sri Muthuswami Dikshitar",
-    photo: standing,
+    photo: piecePhotos.balaGopala,
     lyrics: [
       {
         lines: [
@@ -447,7 +445,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Revathi",
     taalam: "Adi",
     composer: "Swami Dayananda Saraswati",
-    photo: standing,
+    photo: piecePhotos.bhoShambho,
   },
   {
     slug: "thillana",
@@ -462,7 +460,7 @@ export const programme: ProgrammeItem[] = [
     raagam: "Amrithavarshini",
     taalam: "Adi",
     composer: "Madurai N. Krishna",
-    photo: standing,
+    photo: piecePhotos.thillana,
   },
   {
     slug: "mangalam",
@@ -472,7 +470,7 @@ export const programme: ProgrammeItem[] = [
     tagline: "An auspicious farewell",
     story:
       "The traditional concluding item offering deep gratitude and an auspicious farewell to close the performance.",
-    photo: standing,
+    photo: piecePhotos.mangalam,
   },
 ];
 
