@@ -12,7 +12,8 @@ import {
 import { useBook } from "../Book";
 import { labelClass } from "./PageHeading";
 
-// Which song is open. Each piece's page chooses its song as it's read.
+// Which song is open. A piece's page chooses its song when its lyrics are
+// asked for.
 let chosen = songs[0].slug;
 const listeners = new Set<() => void>();
 

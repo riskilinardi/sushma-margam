@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { useBook, useIsCurrent } from "../Book";
+import { flushSync } from "react-dom";
+import { useBook } from "../Book";
 import { chooseSong } from "./LyricsPage";
 
 type LyricsLinkProps = {
@@ -9,21 +9,22 @@ type LyricsLinkProps = {
   opening: string;
 };
 
-// The song's opening words, then a quiet invitation to read the rest.
+// The song's opening words, then a quiet invitation to read the rest. The
+// songbook opens on this song, already in place as the page turns to it;
+// turned to page by page, it stays on the song last chosen, or the first.
 export function LyricsLink({ slug, opening }: LyricsLinkProps) {
   const { goTo } = useBook();
-  const current = useIsCurrent();
 
-  // However the lyrics are reached, they open on the last song read about.
-  useEffect(() => {
-    if (current) chooseSong(slug);
-  }, [current, slug]);
+  function openSong() {
+    flushSync(() => chooseSong(slug));
+    goTo("Lyrics");
+  }
 
   return (
     <button
       type="button"
       data-settle
-      onClick={() => goTo("Lyrics")}
+      onClick={openSong}
       className="group mt-4 ml-3.5 block text-left"
     >
       <span className="block text-ivory/75 italic">“{opening}…”</span>
