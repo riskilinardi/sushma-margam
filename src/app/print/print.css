@@ -1,4 +1,5 @@
-/* One A4 sheet, printed edge to edge with its colours as set. */
+/* One A4 sheet, the sign or the cards, printed edge to edge with its
+   colours as set. */
 @page {
   size: A4;
   margin: 0;
