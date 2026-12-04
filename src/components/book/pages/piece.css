@@ -1,23 +1,27 @@
 /* A piece's page: her photo on its black studio background, fading into
    that black below her, where the text sits. */
 .piece-photo {
+  --height: min(
+    calc(60cqh / var(--phone-height)),
+    calc(94cqw / (var(--phone-width) * var(--aspect)))
+  );
   container-type: size;
-  mask-image: linear-gradient(#000 34%, transparent 54%);
+  mask-image: linear-gradient(#000 60%, transparent 70%);
 }
 
 /* The photo is placed on the stage rather than cropped to fill it: its
    backdrop is black, so it can sit anywhere, its edges melting into the
    page. Where she is in it comes with the photo (see piece-photos.ts). On a
-   phone her face, or what should show above the words, sits on the centre
-   line, under the stage light, at the same height on every page. */
+   phone, what of her should show fills the top of the page above the
+   words, as tall or as wide as it allows, centred under the stage light. */
 .piece-photo img {
   position: absolute;
-  top: 22%;
+  top: calc(3.5cqh + (60cqh - var(--phone-height) * var(--height)) / 2);
   left: 50%;
-  width: calc(var(--zoom) * 100%);
+  width: auto;
   max-width: none;
-  height: auto;
-  translate: calc(var(--at-x) * -100%) calc(var(--at-y) * -100%);
+  height: var(--height);
+  translate: calc(var(--phone-x) * -100%) calc(var(--phone-top) * -100%);
   mask-image:
     linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
     linear-gradient(transparent, #000 5%, #000 93%, transparent);
@@ -67,29 +71,7 @@
 }
 
 .piece-words {
-  padding: 45cqh 1rem 0;
-}
-
-/* Mangalam on a phone: her whole figure, so the bells she is untying can
-   be seen, with the words beneath her. */
-@media (width < 64rem) {
-  .piece[data-whole] .piece-photo {
-    mask-image: linear-gradient(#000 60%, transparent 70%);
-  }
-
-  .piece[data-whole] .piece-photo img {
-    top: 3.5%;
-    width: auto;
-    height: min(
-      calc(60cqh / var(--figure-height)),
-      calc(94cqw / (var(--figure-width) * var(--aspect)))
-    );
-    translate: calc(var(--figure-x) * -100%) calc(var(--figure-top) * -100%);
-  }
-
-  .piece[data-whole] .piece-words {
-    padding-top: 66cqh;
-  }
+  padding: 66cqh 1rem 0;
 }
 
 @media (width >= 64rem) {

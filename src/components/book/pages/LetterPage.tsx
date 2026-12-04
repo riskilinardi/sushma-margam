@@ -1,9 +1,7 @@
 import type { Chapter, Thanks } from "@/content/thanks";
-import { PageHeading } from "./PageHeading";
+import { numerals, PageHeading } from "./PageHeading";
 import { Reading } from "./Reading";
 import "./letter.css";
-
-const NUMERALS = ["I", "II", "III", "IV"];
 
 type LetterPageProps = {
   chapter: Chapter;
@@ -19,7 +17,7 @@ export function LetterPage({ chapter, number }: LetterPageProps) {
     <Reading className="relative h-full">
       <div className="mx-auto my-auto w-full max-w-md py-5 lg:max-w-3xl">
         <PageHeading
-          eyebrow={`From Sushma · ${NUMERALS[number - 1]}`}
+          eyebrow={`From Sushma · ${numerals[number - 1]}`}
           title={chapter.title}
         />
         <ul className="mt-7 space-y-6 lg:mt-10 lg:space-y-8">

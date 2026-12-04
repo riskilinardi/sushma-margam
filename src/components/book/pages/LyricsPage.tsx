@@ -161,32 +161,17 @@ function withRefrains(lyrics: Verse[]) {
   }));
 }
 
+type SungVerse = Omit<Verse, "lines"> & { lines: SungLine[] };
+
 type VerseLinesProps = {
-  verse: { syllable?: string; lines: SungLine[] };
+  verse: SungVerse;
   first: boolean;
 };
 
 function VerseLines({ verse, first }: VerseLinesProps) {
   return (
     <section className={first ? undefined : "mt-9"}>
-      {verse.syllable ? (
-        // The syllable the verse salutes, large, above it.
-        <p
-          aria-hidden="true"
-          className="mb-4 flex items-center justify-center gap-3 font-display text-4xl leading-none uppercase lg:text-5xl"
-        >
-          <span className="h-px w-8 bg-linear-to-r from-transparent to-gold-500/70" />
-          <span className="text-gilded">{verse.syllable}</span>
-          <span className="h-px w-8 bg-linear-to-l from-transparent to-gold-500/70" />
-        </p>
-      ) : (
-        !first && (
-          <span
-            aria-hidden="true"
-            className="mx-auto -mt-3 mb-6 block size-1.5 rotate-45 bg-gold-500/60"
-          />
-        )
-      )}
+      <VerseHead verse={verse} first={first} />
 
       <ol className="relative space-y-5 lg:space-y-4 lg:before:absolute lg:before:inset-y-1 lg:before:left-1/2 lg:before:w-px lg:before:bg-gold-500/25">
         {verse.lines.map((line, i) => (
@@ -195,14 +180,21 @@ function VerseLines({ verse, first }: VerseLinesProps) {
             className="lg:grid lg:grid-cols-2 lg:items-baseline lg:gap-x-12"
           >
             {line.again ? (
-              <p className="text-lg text-gold-200/90 italic lg:text-right">
+              <p className="text-lg whitespace-pre-line text-gold-200/90 italic lg:text-right">
                 {line.transliteration}
               </p>
             ) : (
               <>
-                <p className="text-xl text-balance lg:text-right lg:text-2xl">
-                  {marked(line.transliteration, verse.syllable, i === 0)}
-                  {line.times && <Times count={line.times} />}
+                <p className="text-xl lg:text-right lg:text-2xl">
+                  {/* Lines that share a meaning each wrap on their own. */}
+                  {line.transliteration.split("\n").map((part, j, parts) => (
+                    <span key={j} className="block text-balance">
+                      {marked(part, verse.syllable, i === 0 && j === 0)}
+                      {line.times && j === parts.length - 1 && (
+                        <Times count={line.times} />
+                      )}
+                    </span>
+                  ))}
                 </p>
                 <p className="mt-0.5 text-balance text-gold-200/85 italic lg:mt-0 lg:text-left lg:text-lg">
                   {line.meaning}
@@ -213,6 +205,31 @@ function VerseLines({ verse, first }: VerseLinesProps) {
         ))}
       </ol>
     </section>
+  );
+}
+
+// Above a verse: the syllable it salutes, large; or what it is, where the
+// notes say; or, between verses, a small diamond.
+function VerseHead({ verse, first }: VerseLinesProps) {
+  if (verse.syllable) {
+    return (
+      <p
+        aria-hidden="true"
+        className="mb-4 flex items-center justify-center gap-3 font-display text-4xl leading-none uppercase lg:text-5xl"
+      >
+        <span className="h-px w-8 bg-linear-to-r from-transparent to-gold-500/70" />
+        <span className="text-gilded">{verse.syllable}</span>
+        <span className="h-px w-8 bg-linear-to-l from-transparent to-gold-500/70" />
+      </p>
+    );
+  }
+  if (verse.title) return <p className={`mb-5 ${labelClass}`}>{verse.title}</p>;
+  if (first) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="mx-auto -mt-3 mb-6 block size-1.5 rotate-45 bg-gold-500/60"
+    />
   );
 }
 

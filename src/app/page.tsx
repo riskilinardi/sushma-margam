@@ -14,13 +14,17 @@ import { programme } from "@/content/programme";
 import { story } from "@/content/story";
 import { letter } from "@/content/thanks";
 
-// Her outline opens onto the first page about her.
-const aboutHer = story.ready ? "Her Story" : "Her Teachers";
-
 const pages: BookPage[] = [
   { name: "Cover", content: <CoverPage />, fill: true },
   { name: "Wishes", content: <WishesPage />, fill: true },
-  ...(story.ready ? [{ name: "Her Story", content: <StoryPage /> }] : []),
+  // Her story, a chapter to a page, listed in the contents as her
+  // thank-yous are.
+  ...story.map((chapter, index) => ({
+    name: index === 0 ? "Her Story" : chapter.title,
+    content: <StoryPage chapter={chapter} number={index + 1} />,
+    fill: true,
+    under: index === 0 ? undefined : "Her Story",
+  })),
   { name: "Her Teachers", content: <TeachersPage /> },
   { name: "Programme", content: <ProgrammePage /> },
   ...programme.map((item, index) => ({
@@ -49,7 +53,8 @@ export default function Home() {
       pages={pages}
       moments={{
         "Cover>Wishes": "ring",
-        [`Wishes>${aboutHer}`]: "her",
+        // Her outline opens onto her story.
+        "Wishes>Her Story": "her",
         "*>Lyrics": "fan",
       }}
     />

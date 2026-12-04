@@ -39,6 +39,7 @@ export const letter: Chapter[] = [
         words: [
           "Ms. Bharathi, for planting the seeds of this art form within me.",
           "Ms. Malini, for welcoming me back post-hiatus and expanding my horizons in every direction.",
+          "Thank you for nurturing my foundation and giving me the courage to keep evolving.",
         ],
       },
     ],
@@ -49,13 +50,13 @@ export const letter: Chapter[] = [
       {
         to: "My Mommy",
         words: [
-          "My dance mom, biggest financier, and permanent front row, you stood 10 toes down even when I lost myself and my spark, and backed a dream long before it had a stage. Tonight is your ROI.",
+          "My dance mom, biggest investor, and permanent front row. A woman who’d never forgive herself for missing a show. You stood 10 toes down even when I lost myself and my spark, and backed a dream long before it had a stage. Tonight is your ROI.",
         ],
       },
       {
         to: "My Daddy",
         words: [
-          "My favourite sceptic, braving all peak-hour traffic while simultaneously asking me “When will this all end?” Thank you for always showing up, regardless (spoiler alert, it’s not ending anytime soon!)",
+          "My favourite sceptic and grump, who always asks “When is this going to end?” while never once missing a pickup during peak hours. Thank you for always sending and fetching me from class and supporting me in the ways you know best (spoiler alert: it’s not ending anytime soon!)",
         ],
       },
       {
@@ -73,9 +74,9 @@ export const letter: Chapter[] = [
     thanks: [
       {
         to: "Sushma’s Margam Motomamis",
-        aside: "Vaishnavi, Prisha, Ashwathi, Bhavna, Theeksha, Sandiya",
+        aside: "Vaishnavi, Prisha, Ashwathi, Bhavna, Theekshaa, Sandiya",
         words: [
-          "My fellow dancers who proved that Divas can in fact do it all – holding down the chaos behind the scenes. Thank you for running the show so I could simply just… dance.",
+          "My fellow dancers who proved that Divas can in fact do it all – holding down the chaos behind the scenes, and looking stunning all at once. Thank you for running the show so I could simply just… dance.",
         ],
       },
       {
@@ -86,7 +87,14 @@ export const letter: Chapter[] = [
         ],
       },
       {
-        to: "Danushri Kumar",
+        to: "Krishnna Kumarri",
+        aside: "Teacher Krishnna",
+        words: [
+          "My kindergarten teacher, my 1st glimpse into Indian dance, and the one who always believed in my abilities. Only a veteran performer can pin hair that survives 90-minute shows. Thank you for being chapter 1 in my dance journey (and keeping my hair secure!)",
+        ],
+      },
+      {
+        to: "Danusshri Kumar",
         aside: "@thewhimsyworkshop.d",
         href: "https://www.instagram.com/thewhimsyworkshop.d/",
         words: [

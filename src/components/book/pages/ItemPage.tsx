@@ -15,11 +15,11 @@ type ItemPageProps = {
 
 // One page for each piece: her photo on its own black studio background,
 // lit from above like a stage, with the piece's emblem in the corner and
-// what the piece is and what to watch for beneath her. On a phone the words
-// rise over her as they're scrolled, and the stage dims behind them, and
-// the heading starts in the same place on every page but Mangalam's, the
-// last, where it waits beneath her so her ankle bells can be seen. On a
-// wide screen the words stand beside her, and her whole pose is in view.
+// what the piece is and what to watch for beneath her. On a phone most of
+// her pose shows above the words, whose heading starts in the same place on
+// every page; scrolled, they rise over her and the stage dims behind them.
+// On a wide screen the words stand beside her, and her whole pose is in
+// view.
 export function ItemPage({ item, number }: ItemPageProps) {
   const facts = [
     { term: "Raagam", value: item.raagam },
@@ -27,30 +27,27 @@ export function ItemPage({ item, number }: ItemPageProps) {
     { term: "Composer", value: item.composer },
   ].filter((fact) => fact.value);
 
-  const { image, alt, figure, phone } = item.photo;
+  const { image, alt, figure, phone = figure } = item.photo;
   const [left, top, right, bottom] = figure;
-  const whole = phone === "whole";
   // The photo cuts her off at the foot, so on a wide screen she runs off
   // the bottom of the page instead of standing on its floor.
   const cut = bottom > 0.98;
-  // Where she is in the photo, for piece.css to place her by.
+  // Where she is in the photo, and what of her a phone shows, for
+  // piece.css to place her by.
   const stage = {
     "--aspect": image.width / image.height,
     "--figure-x": (left + right) / 2,
     "--figure-y": (top + bottom) / 2,
-    "--figure-top": top,
     "--figure-width": right - left,
     "--figure-height": bottom - top,
-    ...(!whole && {
-      "--at-x": phone.at[0],
-      "--at-y": phone.at[1],
-      "--zoom": phone.zoom,
-    }),
+    "--phone-x": (phone[0] + phone[2]) / 2,
+    "--phone-top": phone[1],
+    "--phone-width": phone[2] - phone[0],
+    "--phone-height": phone[3] - phone[1],
   } as CSSProperties;
 
   return (
     <div
-      data-whole={whole || undefined}
       data-cut={cut || undefined}
       style={stage}
       className="piece absolute inset-0 overflow-hidden bg-black"

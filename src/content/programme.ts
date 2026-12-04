@@ -2,6 +2,8 @@ import type { EmblemName } from "@/components/ui/Emblem";
 import { piecePhotos, type PiecePhoto } from "./piece-photos";
 
 export type LyricLine = {
+  // Two lines that share one meaning are kept together, a line break
+  // between them.
   transliteration: string;
   meaning: string;
   // Sung more than once in a row, where Sushma marks it "(x2)".
@@ -9,6 +11,9 @@ export type LyricLine = {
 };
 
 export type Verse = {
+  // What the verse is, where the piece's notes speak of it, like the
+  // Thillana's tribute to Rama.
+  title?: string;
   // In Nagendra Haraya each verse opens with, and salutes, one syllable of
   // Na-Ma-Shi-Va-Ya.
   syllable?: string;
@@ -412,7 +417,7 @@ export const programme: ProgrammeItem[] = [
             meaning: "O splitter of the mad fortress of the mad elephant",
           },
           {
-            transliteration: "Apahata Kamsasura Hata Bhusura",
+            transliteration: "Apahata Kamsasura Nata Bhusura",
             meaning:
               "O destroyer of Kamsa (tyrant king), honoured by the virtuous",
           },
@@ -446,6 +451,75 @@ export const programme: ProgrammeItem[] = [
     taalam: "Adi",
     composer: "Swami Dayananda Saraswati",
     photo: piecePhotos.bhoShambho,
+    lyrics: [
+      {
+        lines: [
+          {
+            transliteration: "Bho Shambho Shiva Shambho Swayambho",
+            meaning: "O Shambho (Shiva), the self-existent one!",
+          },
+          {
+            transliteration:
+              "Gangadhara Shankara Karunakara Mamava Bhavasagara Taraka",
+            meaning:
+              "O Shiva, bearer of the Ganga, the compassionate one! Protect me and help me cross the ocean of worldly existence",
+          },
+          {
+            transliteration:
+              "Nirguna Parabrahma Swaroopa Gamagama Bhoota Prapancha Rahita",
+            meaning:
+              "You are the formless supreme being, beyond the past, present, and future, and free from the material world",
+          },
+          {
+            transliteration:
+              "Nijaguha Nihita Nitanta Ananda Ananda Atishaya Akshayalinga",
+            meaning:
+              "Residing in the depths of the heart, you are the infinite, eternal symbol of unparalleled bliss",
+          },
+          {
+            transliteration:
+              "Matanga Munivara Vandita Isha Sarva Digambara Veshtita Vesha\nNitya Niranjana Nitya Natesha Isha Sabhesha Sarvesha",
+            meaning:
+              "O Lord worshipped by the sage Matanga, the one clothed in all directions, the eternal and pure, the cosmic dancer, the Lord of the assembly, the Lord of all",
+          },
+        ],
+      },
+      {
+        lines: [
+          {
+            transliteration: "Om Namaste Astu Bhagavan",
+            meaning: "Om, I bow to you, O Lord (God)",
+          },
+          {
+            transliteration: "Vishveshvaraya Mahadevaya",
+            meaning: "Salutations to the Lord of the Universe, the Great God",
+          },
+          {
+            transliteration: "Tryambakaya Tripurantakaya",
+            meaning:
+              "Salutations to the Three-eyed one, the destroyer of the three cities (Tripura)",
+          },
+          {
+            transliteration: "Trikagnikalaya",
+            meaning:
+              "Salutations to the one who embodies the three fires (spiritual, physical, and mental)",
+          },
+          {
+            transliteration: "Kalagnirudraya Neelakanthaya Mritunjayaya",
+            meaning:
+              "Salutations to the one who is the time-fire Rudra, the blue-throated one, and the conqueror of death",
+          },
+          {
+            transliteration: "Sarveshvaraya Sadashivaya",
+            meaning: "Salutations to the Lord of all, the ever auspicious one",
+          },
+          {
+            transliteration: "Shriman Mahadevaya Namah",
+            meaning: "Salutations to the illustrious Great God, Mahadev",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "thillana",
@@ -459,8 +533,27 @@ export const programme: ProgrammeItem[] = [
       "Visual symmetry of the choreography: clean pathways, brisk turns, and sudden freezes into poses. Also, watch for hand gestures (mudras) that depict attributes of Lord Rama, specifically his bow and arrow.",
     raagam: "Amrithavarshini",
     taalam: "Adi",
-    composer: "Madurai N. Krishna",
+    composer: "Madurai N. Krishnan",
     photo: piecePhotos.thillana,
+    lyrics: [
+      {
+        title: "The tribute to Rama",
+        lines: [
+          {
+            transliteration:
+              "Annalai Anudinamum Undanil Sundara Muga Ramarai Kaana Venungal",
+            meaning:
+              "Daily, we long to behold the handsome face of our Lord Rama in you…",
+          },
+          {
+            transliteration:
+              "Enda Neramum Sinthanai Seiya Vandarul Purivai Ananda Ramanai",
+            meaning:
+              "…Come and bestow your grace so that we may meditate upon the blissful Rama at all times",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "mangalam",
