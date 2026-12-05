@@ -222,6 +222,73 @@ export const programme: ProgrammeItem[] = [
     taalam: "Adi",
     composer: "Pappanasam Sivan",
     photo: piecePhotos.unnaiNinaindhu,
+    lyrics: [
+      {
+        lines: [
+          {
+            transliteration:
+              "Unnai Ninaindu Nenjam Paaghai Uruguginraal Iravu Paghal Mukunda",
+            meaning:
+              "Thinking of you day and night, my heart is melting, Mukunda (Krishna)",
+          },
+          {
+            transliteration:
+              "Oru Vazhi Ariyaal Endru Solli Vaa Ennuyir Tozhi Viraindu Sendru Vaa",
+            meaning:
+              "My dear friend, go quickly and tell him that I know no other way",
+          },
+          {
+            transliteration:
+              "Unadu Neela Mani Vanna Meniyum Ulaga Vaseegara Venu Gnaanamum",
+            meaning:
+              "Your sapphire-blue complexioned form, and your flute music that enchants the world…",
+          },
+          {
+            transliteration:
+              "Manamohana Eela Naghai Mathi Vadanamum, Ezhaiyaal Marakkalagumo?",
+            meaning:
+              "…your heart’s captivating gentle smile, and your moon-like face, how can this girl forget them?",
+          },
+        ],
+      },
+      {
+        lines: [
+          {
+            transliteration: "Ullam Kall Kanna Enru Kel Unadu",
+            meaning: "Tell me Kanna (Krishna), is your heart made of stone?",
+          },
+          {
+            transliteration: "Kanjan Nenjai Pirandhu Venjinam Taninda Undan",
+            meaning:
+              "You tore open Kamsan’s chest, and destroyed his cruelty, calming your own fury",
+          },
+          {
+            transliteration:
+              "Nalliravile Vem Sirayile Jnaalamuyya Avataaram Seida Un",
+            meaning:
+              "You, who took birth in the dead of night within a cruel prison for the salvation of the world",
+          },
+          {
+            transliteration:
+              "Ayar Kulam Vanda Shodaiyudan Nandan Aghamum Vizhiyum Kulira Vilaiyaadina Un",
+            meaning:
+              "You, who arrived in the cowherd clan and played joyfully, soothing the hearts and eyes of Yashoda and Nanda…",
+          },
+          {
+            transliteration:
+              "Vadana Matiyaik Karuvizhiyaik Kuru Naghaiyai Ninaindu Varunduvadai\nUnarndum Irangilai Un",
+            meaning:
+              "…even after knowing how I languish thinking of your moon-like face, dark eyes, and gentle smile, you still show no mercy",
+          },
+          {
+            transliteration:
+              "Draupadi Maanam Kaatta Udaaran Bhu Bhaaram Teerkka Vanda Dheeran\nShripati Raadha Rukmini Pati Dina Sharanyan Karunanidhi Un",
+            meaning:
+              "The magnanimous Lord who protected Draupadi’s honour; the valiant hero who came to relieve the earth’s burden; the consort of Lakshmi, Radha, and Rukmini; the refuge of the helpless and ocean of compassion",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "nagendra-haraya",

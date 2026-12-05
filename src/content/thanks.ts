@@ -114,6 +114,13 @@ export const letter: Chapter[] = [
         ],
       },
       {
+        to: "Lavanya",
+        aside: "Lava",
+        words: [
+          "Nearly ten years of friendship, and still my first call when life shifts. A year ago today, you were the first to hear that this diploma journey was finally beginning. Thank you for always listening to my most far-fetched dreams, and believing in them anyway.",
+        ],
+      },
+      {
         to: "My Pop Music Trinity",
         aside: "Beyoncé, Lady Gaga, and Rosalía",
         words: [
