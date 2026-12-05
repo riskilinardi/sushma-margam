@@ -28,7 +28,12 @@ const lamps = Array.from({ length: LAMPS }, (_, k) => {
   };
 });
 
-export const LAMP_COUNT = LAMPS;
+// How many wishes there are and lamps they have lit, in words.
+export function tally(count: number) {
+  const wishes = count === 1 ? "1 wish" : `${count} wishes`;
+  if (count >= LAMPS) return `${wishes} · every lamp lit`;
+  return `${wishes} · ${count} ${count === 1 ? "lamp" : "lamps"} lit`;
+}
 
 type WishLampsProps = {
   // How many wishes there are; null until they have loaded.

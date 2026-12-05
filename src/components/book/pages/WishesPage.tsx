@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type FormEvent,
 } from "react";
@@ -14,7 +15,9 @@ import { useIsCurrent, useIsNearby } from "../Book";
 import { sparkToLamp } from "../fx/spark";
 import { labelClass, PageHeading } from "./PageHeading";
 import { Reading } from "./Reading";
-import { LAMP_COUNT, WishLamps } from "./WishLamps";
+import { WishBoard } from "./WishBoard";
+import { Flame, FlameGradient } from "./WishFlame";
+import { tally, WishLamps } from "./WishLamps";
 import "./wishes.css";
 
 const MAX_NAME = 60;
@@ -27,9 +30,39 @@ const FLICKERING = 30;
 const fieldClass =
   "mt-1.5 block w-full rounded-sm border border-gold-500/30 bg-maroon-900/70 px-3 py-2.5 text-base text-ivory placeholder:text-ivory/40 focus:border-gold-200 focus:outline-none";
 
-// On a wide screen the wishes stand in up to three columns, as many as
-// there are wishes, so the first one or two still sit in the middle.
+// The wishes stand in two columns on a phone and three on a wide screen,
+// no more than there are wishes, so the first one or two sit in the middle.
+const WIDE = "(width >= 64rem)";
 const widths = ["lg:max-w-md", "lg:max-w-3xl", "lg:max-w-5xl"];
+
+function useWide() {
+  return useSyncExternalStore(
+    (changed) => {
+      const query = matchMedia(WIDE);
+      query.addEventListener("change", changed);
+      return () => query.removeEventListener("change", changed);
+    },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
+// Each wish joins whichever column is shorter when it arrives, judged by
+// its length, so the columns stay even and a new wish never moves the ones
+// already there. Each column lists its wishes newest first.
+function intoColumns(wishes: Wish[], count: number) {
+  const columns = Array.from({ length: count }, () => ({
+    length: 0,
+    cards: [] as { wish: Wish; index: number }[],
+  }));
+  for (let index = wishes.length - 1; index >= 0; index--) {
+    const shortest = columns.reduce((a, b) => (b.length < a.length ? b : a));
+    shortest.cards.unshift({ wish: wishes[index], index });
+    // A card's flame, padding and name count for about 80 letters.
+    shortest.length += 80 + wishes[index].message.length;
+  }
+  return columns.map((column) => column.cards);
+}
 
 // The guestbook. Each wish is a card lit by its own flame, and lights a lamp
 // on the arch over the heading. Wishes arrive live; one that arrives while
@@ -40,8 +73,10 @@ export function WishesPage() {
   const { wishes, open, show } = useGuestbook(useIsNearby());
   const current = useIsCurrent();
   const [writing, setWriting] = useState(false);
+  const [boardOpen, setBoardOpen] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const flame = useId();
+  const wide = useWide();
   const count = wishes?.length ?? 0;
   // After the evening the guestbook is closed and its wishes stay.
   const over = !open && count > 0;
@@ -58,12 +93,11 @@ export function WishesPage() {
   const arrived = arrival.count ?? count;
   const fresh = current ? count - arrived : 0;
 
-  // Each wish keeps to one column as more arrive, so the cards already
-  // there stay put.
-  const columns: { wish: Wish; index: number }[][] = [[], [], []];
-  wishes?.forEach((wish, index) =>
-    columns[(count - 1 - index) % 3].push({ wish, index }),
-  );
+  const columnCount = Math.min(wide ? 3 : 2, count);
+  const columns = intoColumns(wishes ?? [], columnCount);
+  const narrow = !wide && columnCount === 2;
+  // Writing and reading them all, kept at the foot of the page.
+  const footed = open || count > 0;
 
   function sent(wish: Wish) {
     setWriting(false);
@@ -75,27 +109,34 @@ export function WishesPage() {
   return (
     <>
       <Reading
-        className={`relative h-full ${open ? "wishes-open" : ""}`}
+        className={`relative h-full ${footed ? "wishes-footed" : ""}`}
         foot={
-          open ? <WriteButton onClick={() => setWriting(true)} /> : undefined
+          footed ? (
+            <Foot
+              onWrite={open ? () => setWriting(true) : undefined}
+              onReadAll={count > 0 ? () => setBoardOpen(true) : undefined}
+            />
+          ) : undefined
         }
       >
         <div
           ref={page}
-          className={`mx-auto flex w-full flex-1 flex-col text-center ${open ? "pb-20" : "pb-4"}`}
+          className={`mx-auto flex w-full flex-1 flex-col text-center ${footed ? "pb-20" : "pb-4"}`}
         >
+          <FlameGradient id={flame} />
           {/* The arch of lamps stands on the heading's ornament. */}
-          <div className="relative pt-12 lg:pt-24">
+          <div className="relative pt-8 lg:pt-24">
             <WishLamps
               lit={wishes ? count : null}
               arrived={arrived}
-              className="absolute bottom-0 left-1/2 w-68 -translate-x-1/2 lg:w-[26rem]"
+              className="absolute bottom-0 left-1/2 w-62 -translate-x-1/2 lg:w-[26rem]"
             />
             <PageHeading eyebrow="Guestbook" title="Wishes" />
           </div>
+          {/* On a phone, once there are wishes, the count says it instead. */}
           <p
             data-settle
-            className="mx-auto mt-3 max-w-md text-lg text-balance text-ivory/75 italic"
+            className={`mx-auto mt-3 max-w-md text-lg text-balance text-ivory/75 italic ${count > 0 ? "max-lg:hidden" : ""}`}
           >
             {over
               ? "Words left for Sushma on her big night."
@@ -105,7 +146,7 @@ export function WishesPage() {
           {count > 0 && (
             <p
               data-settle
-              className="mt-2.5 font-display text-[0.62rem] tracking-[0.3em] text-gold-200/85 uppercase lg:text-xs"
+              className="mt-3.5 font-display text-[0.62rem] tracking-[0.3em] text-gold-200/85 uppercase lg:mt-2.5 lg:text-xs"
             >
               {tally(count)}
             </p>
@@ -137,23 +178,12 @@ export function WishesPage() {
           )}
           {count > 0 && (
             <div
-              className={`mx-auto mt-9 flex w-full max-w-md flex-col gap-8 lg:mt-12 lg:flex-row lg:items-start lg:gap-6 ${widths[Math.min(count, 3) - 1]}`}
+              className={`mx-auto mt-8 flex w-full max-w-md items-start gap-3 lg:mt-12 lg:gap-6 ${widths[columnCount - 1]}`}
             >
-              {/* Hidden, but not display: none, which would hide the flames'
-                  shared gradient with it. */}
-              <svg aria-hidden="true" className="absolute size-0">
-                <radialGradient id={flame} cx="50%" cy="70%" r="60%">
-                  <stop offset="0" stopColor="#fff8e6" />
-                  <stop offset="0.5" stopColor="#ffd98a" />
-                  <stop offset="1" stopColor="#e08a2c" />
-                </radialGradient>
-              </svg>
               {columns.map((column, c) => (
-                // A column of its own on a wide screen; on a phone the cards
-                // are one list, newest first.
                 <div
                   key={c}
-                  className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-9 lg:empty:hidden"
+                  className={`flex min-w-0 flex-1 flex-col lg:gap-9 ${narrow ? "gap-6" : "gap-8"}`}
                 >
                   {column.map(({ wish, index }) => (
                     <WishCard
@@ -162,6 +192,7 @@ export function WishesPage() {
                       index={index}
                       lamp={count - 1 - index}
                       fresh={index < fresh}
+                      narrow={narrow}
                       flame={flame}
                     />
                   ))}
@@ -178,14 +209,16 @@ export function WishesPage() {
           onClose={() => setWriting(false)}
         />
       )}
+      {count > 0 && (
+        <WishBoard
+          open={boardOpen}
+          wishes={wishes!}
+          flame={flame}
+          onClose={() => setBoardOpen(false)}
+        />
+      )}
     </>
   );
-}
-
-function tally(count: number) {
-  const wishes = count === 1 ? "1 wish" : `${count} wishes`;
-  if (count >= LAMP_COUNT) return `${wishes} · every lamp lit`;
-  return `${wishes} · ${count} ${count === 1 ? "lamp" : "lamps"} lit`;
 }
 
 type WishCardProps = {
@@ -196,11 +229,13 @@ type WishCardProps = {
   lamp: number;
   // It arrived while the page was open.
   fresh: boolean;
+  // Half the width, in two columns on a phone.
+  narrow: boolean;
   // The id of the flames' gradient.
   flame: string;
 };
 
-function WishCard({ wish, index, lamp, fresh, flame }: WishCardProps) {
+function WishCard({ wish, index, lamp, fresh, narrow, flame }: WishCardProps) {
   const card = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -213,47 +248,62 @@ function WishCard({ wish, index, lamp, fresh, flame }: WishCardProps) {
       data-settle
       data-new={fresh || undefined}
       data-flicker={index < FLICKERING || undefined}
-      className="wish-card px-5 pt-6 pb-4"
+      data-narrow={narrow || undefined}
+      className={`wish-card ${narrow ? "px-3 pt-5 pb-3" : "px-5 pt-6 pb-4"}`}
       style={
         {
-          order: index,
           "--card": Math.min(index, 10),
           // Each flame keeps a pace of its own.
           "--flicker": `${1.6 + (wish.id % 7) * 0.13}s`,
         } as CSSProperties
       }
     >
-      <span aria-hidden="true" className="wish-flame">
-        <svg viewBox="-9 -24 18 24">
-          <path
-            d="M0 0C6-2.5 7-11 0-23C-7-11-6-2.5 0 0Z"
-            fill={`url(#${flame})`}
-          />
-        </svg>
-      </span>
-      <blockquote className="text-lg leading-[1.45] text-pretty wrap-anywhere whitespace-pre-line text-ivory/95">
+      <Flame gradient={flame} className="wish-flame" />
+      <blockquote
+        className={`text-pretty wrap-anywhere whitespace-pre-line text-ivory/95 ${narrow ? "text-[0.97rem] leading-[1.38]" : "text-lg leading-[1.45]"}`}
+      >
         {wish.message.replace(/\n{3,}/g, "\n\n")}
       </blockquote>
-      <figcaption className="mt-2.5 wrap-anywhere text-gold-200 italic">
+      <figcaption
+        className={`wrap-anywhere text-gold-200 italic ${narrow ? "mt-1.5 text-[0.9rem]" : "mt-2.5"}`}
+      >
         — {wish.name}
       </figcaption>
     </figure>
   );
 }
 
-// Kept at the foot of the page while the guestbook is open, over the
-// wishes as they scroll by.
-function WriteButton({ onClick }: { onClick: () => void }) {
+type FootProps = {
+  // Given while the guestbook is open.
+  onWrite?: () => void;
+  // Given once there are wishes.
+  onReadAll?: () => void;
+};
+
+// Kept at the foot of the page, over the wishes as they scroll by.
+function Foot({ onWrite, onReadAll }: FootProps) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
-      <button
-        type="button"
-        data-settle
-        onClick={onClick}
-        className={`wish-pill pointer-events-auto ${buttonClass("solid")}`}
-      >
-        Write a wish
-      </button>
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-2.5">
+      {onWrite && (
+        <button
+          type="button"
+          data-settle
+          onClick={onWrite}
+          className={`wish-pill pointer-events-auto ${buttonClass("solid")}`}
+        >
+          Write a wish
+        </button>
+      )}
+      {onReadAll && (
+        <button
+          type="button"
+          data-settle
+          onClick={onReadAll}
+          className={`wish-pill wish-pill-quiet pointer-events-auto ${buttonClass()}`}
+        >
+          All wishes
+        </button>
+      )}
     </div>
   );
 }
