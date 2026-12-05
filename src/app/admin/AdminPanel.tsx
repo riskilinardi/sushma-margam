@@ -10,8 +10,17 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { buttonClass } from "@/components/ui/Button";
+import { event } from "@/content/event";
+import { formatTime } from "@/lib/date";
 import { photoUrl, removePhoto, uploadPhoto, useGallery } from "@/lib/gallery";
 import { removeWish, setGuestbookOpen, useGuestbook } from "@/lib/guestbook";
+import {
+  removeMusic,
+  setShowOn,
+  uploadMusic,
+  useResting,
+  useStage,
+} from "@/lib/music";
 import { supabase } from "@/lib/supabase";
 
 const fieldClass =
@@ -20,7 +29,8 @@ const labelClass =
   "font-display text-[0.65rem] tracking-[0.3em] text-gold-200 uppercase";
 
 // For running the evening from a phone: open the guestbook, remove a wish,
-// add photos to the gallery. Only emails in public.admins can change anything.
+// choose the music, add photos to the gallery. Only emails in public.admins
+// can change anything.
 export function AdminPanel() {
   const [session, setSession] = useState<Session | null | undefined>();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
@@ -69,6 +79,7 @@ export function AdminPanel() {
             Signed in as {session.user.email}
           </p>
           <GuestbookControls />
+          <MusicControls />
           <GalleryControls />
           <SignOut onClick={signOut} />
         </>
@@ -150,19 +161,12 @@ function GuestbookControls() {
         <p>
           {open ? "Open: guests can write wishes." : "Closed to new wishes."}
         </p>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={open}
-          aria-label="Guests can write wishes"
+        <Switch
+          on={open}
+          label="Guests can write wishes"
           disabled={saving}
           onClick={toggle}
-          className="relative h-8 w-14 shrink-0 rounded-full border border-gold-500/50 transition-colors disabled:opacity-50 aria-checked:bg-gold-500"
-        >
-          <span
-            className={`absolute top-1 left-1 size-5.5 rounded-full transition-transform ${open ? "translate-x-6 bg-maroon-950" : "bg-gold-200"}`}
-          />
-        </button>
+        />
       </div>
 
       <ul className="mt-5 space-y-2">
@@ -194,6 +198,151 @@ function GuestbookControls() {
           <li className="text-ivory/70 italic">No wishes yet.</li>
         )}
       </ul>
+    </Panel>
+  );
+}
+
+// The bucket refuses anything bigger.
+const MAX_SONG_MB = 15;
+
+function MusicControls() {
+  const { track, showOn } = useStage();
+  const resting = useResting(showOn);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function upload(submitted: FormEvent<HTMLFormElement>) {
+    submitted.preventDefault();
+    const form = submitted.currentTarget;
+    const fields = new FormData(form);
+    const file = fields.get("song") as File;
+    if (file.size > MAX_SONG_MB * 1024 * 1024) {
+      setProblem(
+        `That file is over ${MAX_SONG_MB} MB. An mp3 at 128 kbps is about 1 MB a minute.`,
+      );
+      return;
+    }
+    setProblem(null);
+    setUploading(true);
+    try {
+      await uploadMusic(
+        file,
+        String(fields.get("title")),
+        String(fields.get("artist")),
+        track,
+      );
+      form.reset();
+    } catch {
+      setProblem("The song couldn't be uploaded. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function toggleShow() {
+    setSaving(true);
+    try {
+      await setShowOn(!showOn);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const start = formatTime(event.startsAt);
+  const end = formatTime(event.endsAt);
+
+  return (
+    <Panel title="Music">
+      {track ? (
+        <div className="border border-gold-500/20 bg-maroon-900/60 px-3 py-2.5">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="leading-snug">{track.title}</p>
+              <p className="mt-1 text-sm text-gold-200/85 italic">
+                {track.artist}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  confirm(`Remove “${track.title}”? The book will be silent.`)
+                ) {
+                  removeMusic(track);
+                }
+              }}
+              className="shrink-0 py-1 font-display text-[0.6rem] tracking-[0.2em] text-gold-200 uppercase"
+            >
+              Remove
+            </button>
+          </div>
+          <audio
+            controls
+            preload="none"
+            src={track.url}
+            className="mt-3 w-full"
+          />
+        </div>
+      ) : (
+        <p className="text-ivory/70 italic">
+          No music yet. Guests hear only the lamp being lit.
+        </p>
+      )}
+
+      <form onSubmit={upload} className="mt-5 space-y-4">
+        <p className="text-sm text-ivory/70">
+          {track ? "To change it, upload" : "Upload"} an mp3 or m4a, up to{" "}
+          {MAX_SONG_MB} MB. It plays softly on a loop once the lamp is lit.
+        </p>
+        <label className="block">
+          <span className={labelClass}>Song</span>
+          <input
+            name="song"
+            type="file"
+            required
+            accept="audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,.mp3,.m4a,.aac"
+            className={`${fieldClass} file:mr-3 file:rounded-sm file:border-0 file:bg-gold-500 file:px-3 file:py-1 file:text-sm file:text-maroon-950`}
+          />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Title</span>
+          <input name="title" required maxLength={100} className={fieldClass} />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Singer</span>
+          <input
+            name="artist"
+            required
+            maxLength={100}
+            className={fieldClass}
+          />
+        </label>
+        {problem && <p className="text-sm text-gold-200 italic">{problem}</p>}
+        <button
+          type="submit"
+          disabled={uploading}
+          className={`w-full ${buttonClass("solid")}`}
+        >
+          {uploading ? "Uploading…" : track ? "Replace the song" : "Upload"}
+        </button>
+      </form>
+
+      <div className="mt-6 flex items-center justify-between gap-4 border-t border-gold-500/20 pt-5">
+        <p>
+          {resting ? "Quiet now on every phone." : "Sound is on for guests."}
+        </p>
+        <Switch
+          on={showOn}
+          label="Quiet for the show"
+          disabled={saving}
+          onClick={toggleShow}
+        />
+      </div>
+      <p className="mt-2 text-sm text-ivory/70">
+        Every phone goes quiet from {start} to {end} by itself. Turn this on to
+        go quiet earlier, or to stay quiet if the show runs late.
+      </p>
     </Panel>
   );
 }
@@ -268,6 +417,34 @@ function GalleryControls() {
         <p className="mt-2 text-ivory/70 italic">No photos yet.</p>
       )}
     </Panel>
+  );
+}
+
+function Switch({
+  on,
+  label,
+  disabled,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="relative h-8 w-14 shrink-0 rounded-full border border-gold-500/50 transition-colors disabled:opacity-50 aria-checked:bg-gold-500"
+    >
+      <span
+        className={`absolute top-1 left-1 size-5.5 rounded-full transition-transform ${on ? "translate-x-6 bg-maroon-950" : "bg-gold-200"}`}
+      />
+    </button>
   );
 }
 

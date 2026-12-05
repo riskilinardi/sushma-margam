@@ -2,7 +2,7 @@
 --
 -- Guests can read wishes and photos, and add a wish while the guestbook is
 -- open. Only the emails in public.admins can open the guestbook, remove
--- wishes and upload photos (from /admin).
+-- wishes, upload photos and choose the music (from /admin).
 
 -- Who can manage the site (see the note at the bottom).
 create table if not exists public.admins (
@@ -31,6 +31,15 @@ create table if not exists public.settings (
 insert into public.settings default values on conflict do nothing;
 alter table public.settings enable row level security;
 
+-- The music played under the book, chosen in /admin (the file is in the
+-- public "music" bucket), and the switch that keeps every phone quiet
+-- during the show. The site also goes quiet by the clock for the show's
+-- hours; the switch is for starting early or running late.
+alter table public.settings add column if not exists music_path text;
+alter table public.settings add column if not exists music_title text;
+alter table public.settings add column if not exists music_artist text;
+alter table public.settings add column if not exists show_on boolean not null default false;
+
 drop policy if exists "Anyone can read settings" on public.settings;
 create policy "Anyone can read settings" on public.settings
   for select using (true);
@@ -43,7 +52,8 @@ create policy "Admins can change settings" on public.settings
 -- Newer projects don't open tables to the API by themselves. The grants say
 -- what each role may do at all; the policies then say to which rows.
 grant select on public.settings to anon, authenticated;
-grant update (guestbook_open) on public.settings to authenticated;
+grant update (guestbook_open, music_path, music_title, music_artist, show_on)
+  on public.settings to authenticated;
 
 -- Wishes from guests.
 create table if not exists public.wishes (
@@ -109,6 +119,28 @@ drop policy if exists "Admins can delete gallery files" on storage.objects;
 create policy "Admins can delete gallery files" on storage.objects
   for delete to authenticated
   using (bucket_id = 'gallery' and public.is_admin());
+
+-- The music. Anyone can play it from its public address; only admins can
+-- change it. Removing a file also needs it to be visible to the remover.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('music', 'music', true, 15728640,
+  array['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac'])
+on conflict (id) do nothing;
+
+drop policy if exists "Admins can upload music" on storage.objects;
+create policy "Admins can upload music" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'music' and public.is_admin());
+
+drop policy if exists "Admins can see music files" on storage.objects;
+create policy "Admins can see music files" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'music' and public.is_admin());
+
+drop policy if exists "Admins can delete music" on storage.objects;
+create policy "Admins can delete music" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'music' and public.is_admin());
 
 -- Live updates, so new wishes and photos appear without a refresh.
 do $$

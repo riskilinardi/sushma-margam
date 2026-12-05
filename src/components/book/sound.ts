@@ -1,6 +1,7 @@
 // The lamp's sounds are synthesised with the Web Audio API rather than
 // loaded from files, so there is nothing to download or license. Browsers
 // only let audio start from a tap, which is why it all starts with the lamp.
+// Music chosen in /admin plays through the same mixer (see player.ts).
 
 const VOLUME = 0.8;
 
@@ -48,6 +49,14 @@ export function rememberSound(on: boolean) {
     if (on) localStorage.removeItem(SOUND_OFF);
     else localStorage.setItem(SOUND_OFF, "1");
   } catch {}
+}
+
+// For the music (see player.ts), which plays through the same mixer so the
+// sound button quiets it too. Called from a tap, the mixer can start.
+export function mixerOutput() {
+  const { context, output } = getMixer();
+  void context.resume();
+  return { context, output };
 }
 
 export function setMuted(muted: boolean) {

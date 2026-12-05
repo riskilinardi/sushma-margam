@@ -1,11 +1,15 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
+import type { Track } from "@/lib/music";
 import { Contents } from "./Contents";
 import type { Point } from "./fx/shared";
+import { MusicCredit } from "./MusicCredit";
 
 type DockProps = {
   pages: { name: string; under?: string }[];
   current: number;
   sound: boolean;
+  resting: boolean;
+  playing: Track | null;
   onGo: (page: number, from: Point) => void;
   onToggleSound: () => void;
 };
@@ -22,6 +26,8 @@ export function Dock({
   pages,
   current,
   sound,
+  resting,
+  playing,
   onGo,
   onToggleSound,
 }: DockProps) {
@@ -43,7 +49,7 @@ export function Dock({
       />
 
       <div className="flex w-full max-w-md items-center gap-3">
-        <SoundButton on={sound} onClick={onToggleSound} />
+        <SoundButton on={sound} resting={resting} onClick={onToggleSound} />
 
         <RoundButton
           label="Previous page"
@@ -53,22 +59,25 @@ export function Dock({
           <path d="M10 3L5 8l5 5" />
         </RoundButton>
 
-        <button
-          type="button"
-          onClick={openContents}
-          aria-haspopup="dialog"
-          aria-label={`${pages[current].name}, page ${current + 1} of ${pages.length}. Open contents`}
-          className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
-        >
-          <span className="line-clamp-2 max-w-full font-display text-[0.65rem] leading-snug tracking-[0.25em] text-balance text-gold-200 uppercase">
-            {pages[current].name}
-          </span>
-          <span className="flex items-center gap-2 text-sm text-ivory/70 italic">
-            <span className="h-px w-5 bg-linear-to-r from-transparent to-gold-500/60" />
-            {current + 1} of {pages.length}
-            <span className="h-px w-5 bg-linear-to-l from-transparent to-gold-500/60" />
-          </span>
-        </button>
+        <div className="relative min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={openContents}
+            aria-haspopup="dialog"
+            aria-label={`${pages[current].name}, page ${current + 1} of ${pages.length}. Open contents`}
+            className="flex w-full flex-col items-center gap-1.5"
+          >
+            <span className="line-clamp-2 max-w-full font-display text-[0.65rem] leading-snug tracking-[0.25em] text-balance text-gold-200 uppercase">
+              {pages[current].name}
+            </span>
+            <span className="dock-count flex items-center gap-2 text-sm text-ivory/70 italic">
+              <span className="h-px w-5 bg-linear-to-r from-transparent to-gold-500/60" />
+              {current + 1} of {pages.length}
+              <span className="h-px w-5 bg-linear-to-l from-transparent to-gold-500/60" />
+            </span>
+          </button>
+          <MusicCredit playing={playing} />
+        </div>
 
         <RoundButton
           label="Next page"
@@ -100,17 +109,23 @@ export function Dock({
 }
 
 // Also on the lamp screen, so guests can turn the sound off before lighting.
+// It can't be turned on while the show is on.
 export function SoundButton({
   on,
+  resting,
   onClick,
 }: {
   on: boolean;
+  resting: boolean;
   onClick: () => void;
 }) {
+  let label = on ? "Turn sound off" : "Turn sound on";
+  if (resting) label = "Sound is off during the performance";
   return (
     <RoundButton
-      label={on ? "Turn sound off" : "Turn sound on"}
+      label={label}
       pressed={on}
+      disabled={resting}
       onClick={onClick}
     >
       {on ? (

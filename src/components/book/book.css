@@ -418,6 +418,38 @@ html:has(.book) {
   }
 }
 
+/* When the music starts, its name takes the place of the page count for a
+   few seconds, once the dock has risen into place after the lamp. */
+.music-credit {
+  animation: music-credit 7s ease 1s both;
+}
+
+.dock:has(.music-credit) .dock-count {
+  animation: music-credit-away 7s ease 1s both;
+}
+
+@keyframes music-credit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes music-credit-away {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  10%,
+  85% {
+    opacity: 0;
+  }
+}
+
 .lamp-hint {
   animation: lamp-hint 3s ease-in-out infinite;
 }

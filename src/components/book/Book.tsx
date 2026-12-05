@@ -12,6 +12,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { Ornament } from "@/components/ui/Ornament";
+import { useResting, useStage } from "@/lib/music";
 import { Dock } from "./Dock";
 import { Fit, pageBox } from "./Fit";
 import { fan } from "./fx/fan";
@@ -21,6 +22,7 @@ import { ring } from "./fx/ring";
 import { clamp, play, resetLeaf, type Point, type Reveal } from "./fx/shared";
 import { silkTurn, type SilkTurn } from "./fx/silk";
 import { LampIntro } from "./LampIntro";
+import { setMusicTrack, setMusicWanted } from "./player";
 import { holdBack, release, settleIn } from "./settle";
 import {
   playLampLighting,
@@ -91,6 +93,9 @@ const TURN_DISTANCE = 0.8;
 // How long the wicks take to catch before their light opens the book.
 const LAMP_CATCHES = 1100;
 
+// The music comes in softly once the bell has rung.
+const MUSIC_AFTER = LAMP_CATCHES + 1500;
+
 // From the light filling the screen until the cover's details have risen;
 // the controls arrive after that.
 const COVER_ARRIVES = 1500;
@@ -140,10 +145,19 @@ export function Book({ pages, moments = {} }: BookProps) {
   const [opened, setOpened] = useState(false);
   const [lit, setLit] = useState(false);
   const [index, setIndex] = useState(0);
+  const { track, showOn } = useStage();
+  // During the show every phone keeps quiet, and stays quiet after it until
+  // the guest turns the sound back on.
+  const resting = useResting(showOn);
+  const [rested, setRested] = useState(resting);
   // Sound starts on unless the guest turned it off before a reload.
   const soundOff = useSyncExternalStore(noChanges, soundWasOff, () => false);
   const [soundChoice, setSoundChoice] = useState<boolean>();
-  const sound = soundChoice ?? !soundOff;
+  if (resting !== rested) {
+    setRested(resting);
+    if (resting) setSoundChoice(false);
+  }
+  const sound = !resting && (soundChoice ?? !soundOff);
   const [jump, setJump] = useState<{ from: number; to: number } | null>(null);
   // Whether the reader has turned a page yet; until then the cover's corner
   // lifts now and then to show that it turns.
@@ -232,7 +246,10 @@ export function Book({ pages, moments = {} }: BookProps) {
   // is what allows the sound to start.
   async function light(flames: Point) {
     setLit(true);
-    if (sound) playLampLighting(LAMP_CATCHES / 1000);
+    if (sound) {
+      playLampLighting(LAMP_CATCHES / 1000);
+      setMusicWanted(true, MUSIC_AFTER / 1000);
+    }
     const cover = leaves.current[0];
 
     if (reducedMotion()) {
@@ -264,7 +281,16 @@ export function Book({ pages, moments = {} }: BookProps) {
     setMuted(sound);
     setSoundChoice(!sound);
     rememberSound(!sound);
+    if (lit) setMusicWanted(!sound);
   }
+
+  useEffect(() => setMusicTrack(track?.url ?? null), [track]);
+
+  useEffect(() => {
+    if (!resting) return;
+    setMuted(true);
+    setMusicWanted(false);
+  }, [resting]);
 
   const api: BookApi = {
     goTo(name) {
@@ -437,6 +463,8 @@ export function Book({ pages, moments = {} }: BookProps) {
           pages={pages}
           current={index}
           sound={sound}
+          resting={resting}
+          playing={opened && sound ? track : null}
           onGo={go}
           onToggleSound={toggleSound}
         />
@@ -448,6 +476,8 @@ export function Book({ pages, moments = {} }: BookProps) {
           ref={lamp}
           lit={lit}
           sound={sound}
+          resting={resting}
+          track={track}
           onLight={light}
           onToggleSound={toggleSound}
         />

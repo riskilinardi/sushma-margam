@@ -4,13 +4,17 @@ import { useRef, useSyncExternalStore, type Ref } from "react";
 import { Kolam } from "@/components/ui/Kolam";
 import { Lamp } from "@/components/ui/Lamp";
 import { event } from "@/content/event";
+import type { Track } from "@/lib/music";
 import { SoundButton } from "./Dock";
 import type { Point } from "./fx/shared";
+import { TrackName } from "./MusicCredit";
 
 type LampIntroProps = {
   ref: Ref<HTMLDivElement>;
   lit: boolean;
   sound: boolean;
+  resting: boolean;
+  track: Track | null;
   onLight: (flames: Point) => void;
   onToggleSound: () => void;
 };
@@ -24,6 +28,8 @@ export function LampIntro({
   ref,
   lit,
   sound,
+  resting,
+  track,
   onLight,
   onToggleSound,
 }: LampIntroProps) {
@@ -49,8 +55,13 @@ export function LampIntro({
       className="fixed inset-x-0 top-0 z-50 flex h-lvh flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_44%,var(--maroon-900),var(--maroon-950)_70%)] px-6 text-center"
     >
       <div aria-hidden="true" className="lamp-spot" />
-      <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4">
-        <SoundButton on={sound} onClick={onToggleSound} />
+      {/* What will play once the lamp is lit, or why nothing will. */}
+      <div className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center justify-end gap-3">
+        <p className="min-w-0 truncate text-sm text-ivory/75 italic">
+          {resting && "Quiet during the performance"}
+          {!resting && sound && track && <TrackName track={track} />}
+        </p>
+        <SoundButton on={sound} resting={resting} onClick={onToggleSound} />
       </div>
 
       <p className="font-display text-xs tracking-[0.3em] text-gold-200 uppercase">
