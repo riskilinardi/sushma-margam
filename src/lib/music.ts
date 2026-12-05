@@ -11,10 +11,15 @@ export type Track = {
 
 const BUCKET = "music";
 
+// How loud the music plays, from 0 to 1, until /admin says otherwise.
+export const DEFAULT_VOLUME = 0.7;
+
 type StageSettings = {
   music_path: string | null;
   music_title: string | null;
   music_artist: string | null;
+  // Missing until the schema with it has been run.
+  music_volume?: number;
   show_on: boolean;
 };
 
@@ -28,10 +33,12 @@ function trackFrom(settings: StageSettings): Track | null {
   };
 }
 
-// The music chosen in /admin, if any, and whether the show switch is on,
-// kept live. The track is null until it loads, and if there is none.
+// The music chosen in /admin, if any, its volume, and whether the show
+// switch is on, kept live. The track is null until it loads, and if there
+// is none.
 export function useStage() {
   const [track, setTrack] = useState<Track | null>(null);
+  const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [showOn, setShowOn] = useState(false);
 
   useEffect(() => {
@@ -40,6 +47,7 @@ export function useStage() {
 
     function apply(settings: StageSettings) {
       setTrack(trackFrom(settings));
+      setVolume(settings.music_volume ?? DEFAULT_VOLUME);
       setShowOn(settings.show_on);
     }
 
@@ -47,7 +55,7 @@ export function useStage() {
       if (cancelled) return;
       supabase
         .from("settings")
-        .select("music_path, music_title, music_artist, show_on")
+        .select("*")
         .single<StageSettings>()
         .then(({ data }) => {
           if (!cancelled && data) apply(data);
@@ -70,7 +78,7 @@ export function useStage() {
     };
   }, []);
 
-  return { track, showOn };
+  return { track, volume, showOn };
 }
 
 // The show's hours, when the site keeps quiet on every phone by itself.
@@ -151,6 +159,15 @@ export async function removeMusic(track: Track) {
     .eq("id", true);
   if (error) throw error;
   await supabase.storage.from(BUCKET).remove([track.path]);
+}
+
+export async function setVolume(volume: number) {
+  const supabase = await getSupabase();
+  const { error } = await supabase
+    .from("settings")
+    .update({ music_volume: volume })
+    .eq("id", true);
+  if (error) throw error;
 }
 
 export async function setShowOn(on: boolean) {

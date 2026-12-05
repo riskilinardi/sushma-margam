@@ -1,3 +1,4 @@
+import { DEFAULT_VOLUME } from "@/lib/music";
 import { mixerOutput } from "./sound";
 
 // The music chosen in /admin, looping softly under the book once the lamp
@@ -7,13 +8,21 @@ import { mixerOutput } from "./sound";
 // it starts on the guest's next tap instead. It pauses while the page is
 // out of view.
 
-const VOLUME = 0.5;
 const FADE_IN = 2.5;
 const FADE_OUT = 0.6;
 
+type Playback = {
+  element: HTMLAudioElement;
+  // Fades the music in and out.
+  level: GainNode;
+  // The volume set in /admin, kept apart so it can change mid-fade.
+  loudness: GainNode;
+};
+
 let url: string | null = null;
 let wanted = false;
-let audio: { element: HTMLAudioElement; level: GainNode } | undefined;
+let volume = DEFAULT_VOLUME;
+let audio: Playback | undefined;
 // A pause once the music has faded out, or a rewind as it starts to fade in.
 let later: ReturnType<typeof setTimeout> | undefined;
 let waitingForTap = false;
@@ -23,6 +32,21 @@ export function setMusicTrack(next: string | null) {
   url = next;
   update();
 }
+
+// From 0 to 1. We hear loudness roughly as the square of the level, so
+// squaring it makes halfway on the slider sound about half as loud.
+export function setMusicVolume(next: number) {
+  volume = next;
+  if (!audio) return;
+  const { loudness } = audio;
+  loudness.gain.setTargetAtTime(
+    gainFor(volume),
+    loudness.context.currentTime,
+    0.1,
+  );
+}
+
+const gainFor = (volume: number) => volume ** 2;
 
 // Call from a tap to start it, so the browser allows it, `after` seconds
 // from now.
@@ -56,7 +80,7 @@ function start(source: string, after: number) {
     later = setTimeout(() => (element.currentTime = 0), after * 1000);
   }
 
-  fade(level, VOLUME, FADE_IN, after);
+  fade(level, 1, FADE_IN, after);
 }
 
 function waitForTap() {
@@ -94,7 +118,7 @@ function fade(level: GainNode, to: number, seconds: number, after = 0) {
   gain.linearRampToValueAtTime(to, now + after + seconds);
 }
 
-function create() {
+function create(): Playback {
   const { context, output } = mixerOutput();
   const element = new Audio();
   // Served from Supabase; without this the mixer would only hear silence.
@@ -102,8 +126,10 @@ function create() {
   element.loop = true;
   const level = context.createGain();
   level.gain.value = 0;
+  const loudness = context.createGain();
+  loudness.gain.value = gainFor(volume);
   context.createMediaElementSource(element).connect(level);
-  level.connect(output);
+  level.connect(loudness).connect(output);
   document.addEventListener("visibilitychange", () => update());
-  return { element, level };
+  return { element, level, loudness };
 }

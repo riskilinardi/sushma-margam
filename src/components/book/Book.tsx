@@ -22,7 +22,7 @@ import { ring } from "./fx/ring";
 import { clamp, play, resetLeaf, type Point, type Reveal } from "./fx/shared";
 import { silkTurn, type SilkTurn } from "./fx/silk";
 import { LampIntro } from "./LampIntro";
-import { setMusicTrack, setMusicWanted } from "./player";
+import { setMusicTrack, setMusicVolume, setMusicWanted } from "./player";
 import { holdBack, release, settleIn } from "./settle";
 import {
   playLampLighting,
@@ -145,7 +145,7 @@ export function Book({ pages, moments = {} }: BookProps) {
   const [opened, setOpened] = useState(false);
   const [lit, setLit] = useState(false);
   const [index, setIndex] = useState(0);
-  const { track, showOn } = useStage();
+  const { track, volume, showOn } = useStage();
   // During the show every phone keeps quiet, and stays quiet after it until
   // the guest turns the sound back on.
   const resting = useResting(showOn);
@@ -284,6 +284,7 @@ export function Book({ pages, moments = {} }: BookProps) {
     if (lit) setMusicWanted(!sound);
   }
 
+  useEffect(() => setMusicVolume(volume), [volume]);
   useEffect(() => setMusicTrack(track?.url ?? null), [track]);
 
   useEffect(() => {

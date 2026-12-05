@@ -9,6 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
+import {
+  setMusicTrack,
+  setMusicVolume,
+  setMusicWanted,
+} from "@/components/book/player";
 import { buttonClass } from "@/components/ui/Button";
 import { event } from "@/content/event";
 import { formatTime } from "@/lib/date";
@@ -17,6 +22,7 @@ import { removeWish, setGuestbookOpen, useGuestbook } from "@/lib/guestbook";
 import {
   removeMusic,
   setShowOn,
+  setVolume,
   uploadMusic,
   useResting,
   useStage,
@@ -206,11 +212,21 @@ function GuestbookControls() {
 const MAX_SONG_MB = 15;
 
 function MusicControls() {
-  const { track, showOn } = useStage();
+  const { track, volume, showOn } = useStage();
   const resting = useResting(showOn);
+  const [listening, setListening] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+
+  // Played the way guests hear it, through the book's own player.
+  useEffect(() => setMusicTrack(track?.url ?? null), [track]);
+  useEffect(() => () => setMusicWanted(false), []);
+
+  function listen() {
+    setMusicWanted(!listening);
+    setListening(!listening);
+  }
 
   async function upload(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault();
@@ -269,6 +285,8 @@ function MusicControls() {
                 if (
                   confirm(`Remove “${track.title}”? The book will be silent.`)
                 ) {
+                  setMusicWanted(false);
+                  setListening(false);
                   removeMusic(track);
                 }
               }}
@@ -277,12 +295,15 @@ function MusicControls() {
               Remove
             </button>
           </div>
-          <audio
-            controls
-            preload="none"
-            src={track.url}
-            className="mt-3 w-full"
-          />
+          <button
+            type="button"
+            aria-pressed={listening}
+            onClick={listen}
+            className={`mt-3 w-full ${buttonClass()}`}
+          >
+            {listening ? "Stop" : "Listen"}
+          </button>
+          <VolumeSlider saved={volume} />
         </div>
       ) : (
         <p className="text-ivory/70 italic">
@@ -344,6 +365,54 @@ function MusicControls() {
         go quiet earlier, or to stay quiet if the show runs late.
       </p>
     </Panel>
+  );
+}
+
+// Saved when let go, so phones already playing the song only hear where
+// it lands. While Listen is on, it changes as it moves.
+function VolumeSlider({ saved }: { saved: number }) {
+  const [level, setLevel] = useState(saved);
+  const [last, setLast] = useState(saved);
+  if (saved !== last) {
+    setLast(saved);
+    setLevel(saved);
+  }
+
+  useEffect(() => setMusicVolume(level), [level]);
+
+  async function save() {
+    if (level === saved) return;
+    try {
+      await setVolume(level);
+    } catch {
+      setLevel(saved);
+    }
+  }
+
+  return (
+    <label className="mt-5 block">
+      <span className="flex items-baseline justify-between">
+        <span className={labelClass}>Volume</span>
+        <span className="text-sm text-ivory/70">
+          {Math.round(level * 100)}%
+        </span>
+      </span>
+      <input
+        type="range"
+        min={0.1}
+        max={1}
+        step={0.05}
+        value={level}
+        onChange={(event) => setLevel(Number(event.target.value))}
+        onPointerUp={save}
+        onKeyUp={save}
+        className="mt-2 block w-full accent-gold-500"
+      />
+      <span className="mt-1 block text-sm text-ivory/70">
+        How loud the song is against the lamp&apos;s sounds. Each guest&apos;s
+        phone volume still applies.
+      </span>
+    </label>
   );
 }
 

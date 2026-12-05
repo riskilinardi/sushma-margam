@@ -32,12 +32,14 @@ insert into public.settings default values on conflict do nothing;
 alter table public.settings enable row level security;
 
 -- The music played under the book, chosen in /admin (the file is in the
--- public "music" bucket), and the switch that keeps every phone quiet
--- during the show. The site also goes quiet by the clock for the show's
--- hours; the switch is for starting early or running late.
+-- public "music" bucket), how loud it plays, and the switch that keeps every
+-- phone quiet during the show. The site also goes quiet by the clock for
+-- the show's hours; the switch is for starting early or running late.
 alter table public.settings add column if not exists music_path text;
 alter table public.settings add column if not exists music_title text;
 alter table public.settings add column if not exists music_artist text;
+alter table public.settings add column if not exists music_volume real not null default 0.7
+  check (music_volume between 0 and 1);
 alter table public.settings add column if not exists show_on boolean not null default false;
 
 drop policy if exists "Anyone can read settings" on public.settings;
@@ -52,8 +54,8 @@ create policy "Admins can change settings" on public.settings
 -- Newer projects don't open tables to the API by themselves. The grants say
 -- what each role may do at all; the policies then say to which rows.
 grant select on public.settings to anon, authenticated;
-grant update (guestbook_open, music_path, music_title, music_artist, show_on)
-  on public.settings to authenticated;
+grant update (guestbook_open, music_path, music_title, music_artist,
+  music_volume, show_on) on public.settings to authenticated;
 
 -- Wishes from guests.
 create table if not exists public.wishes (
