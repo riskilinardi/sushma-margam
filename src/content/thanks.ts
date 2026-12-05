@@ -74,7 +74,7 @@ export const letter: Chapter[] = [
     thanks: [
       {
         to: "Sushma’s Margam Motomamis",
-        aside: "Vaishnavi, Prisha, Ashwathi, Bhavna, Theekshaa, Sandiya",
+        aside: "Vaishnavi, Prisha, Bhavna, Theekshaa, Sandiya",
         words: [
           "My fellow dancers who proved that Divas can in fact do it all – holding down the chaos behind the scenes, and look stunning all at once. Thank you for running the show so I could simply just… dance.",
         ],
@@ -90,7 +90,7 @@ export const letter: Chapter[] = [
         to: "Krishnna Kumarri",
         aside: "Teacher Krishnna",
         words: [
-          "My kindergarten teacher, my 1st glimpse into Indian dance, and the one who always believed in my abilities. Only a veteran performer can pin hair that survives 90-minute shows. Thank you for being chapter 1 in my dance journey (and keeping my hair secure!)",
+          "My kindergarten teacher, my 1st glimpse into Indian dance, and the one who always believed in my abilities. Only a veteran performer can pin hair and outfits that survive 90-minute shows. Thank you for being chapter 1 in my dance journey (and keeping my hair and outfit secure!)",
         ],
       },
       {
