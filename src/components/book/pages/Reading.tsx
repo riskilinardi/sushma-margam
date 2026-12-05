@@ -12,6 +12,9 @@ type ReadingProps = {
   // foot.
   className: string;
   children: ReactNode;
+  // Kept at the foot in place of the read-on mark, such as the guestbook's
+  // button.
+  foot?: ReactNode;
 };
 
 // Text that scrolls inside its page. Its edges fade only where there is
@@ -19,7 +22,7 @@ type ReadingProps = {
 // the next part. As it scrolls it sets --read on its box, rising from 0 to 1
 // over the first third of its height, for pages that dim what lies behind
 // the words.
-export function Reading({ className, children }: ReadingProps) {
+export function Reading({ className, children, foot }: ReadingProps) {
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
@@ -66,25 +69,26 @@ export function Reading({ className, children }: ReadingProps) {
       <div ref={panel} data-more={more || undefined} className="reading">
         {children}
       </div>
-      {more && (
-        <button
-          type="button"
-          aria-label="Read on"
-          onClick={readOn}
-          className="read-on absolute inset-x-0 bottom-0 mx-auto grid size-8 place-items-center text-gold-200"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
+      {foot ??
+        (more && (
+          <button
+            type="button"
+            aria-label="Read on"
+            onClick={readOn}
+            className="read-on absolute inset-x-0 bottom-0 mx-auto grid size-8 place-items-center text-gold-200"
           >
-            <path d="M3 6l5 5 5-5" />
-          </svg>
-        </button>
-      )}
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+            >
+              <path d="M3 6l5 5 5-5" />
+            </svg>
+          </button>
+        ))}
     </div>
   );
 }

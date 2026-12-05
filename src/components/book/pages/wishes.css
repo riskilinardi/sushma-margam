@@ -15,8 +15,10 @@
   animation: wish-catch 0.8s ease-out calc(var(--height) * 1.6s + 0.5s) both;
 }
 
+/* A lamp lit while the page is open catches as the spark from its wish
+   lands (see fx/spark.ts). */
 .leaf[data-settle="play"] .wish-lamp[data-live] {
-  animation-delay: 0s;
+  animation-delay: 1.3s;
 }
 
 .wish-climb {
@@ -55,5 +57,168 @@
   to {
     stroke-dashoffset: 0;
     opacity: 0;
+  }
+}
+
+/* Each wish is a card of dark silk, lit from above by its own flame. */
+.wish-card {
+  position: relative;
+  border: 1px solid rgb(176 138 62 / 0.3);
+  border-radius: 3px;
+  background:
+    radial-gradient(
+      90% 60% at 50% 0%,
+      rgb(255 196 120 / 0.13),
+      transparent 70%
+    ),
+    rgb(30 6 9 / 0.55);
+  box-shadow:
+    inset 0 0 0 4px rgb(43 10 13 / 0.5),
+    inset 0 0 0 5px rgb(176 138 62 / 0.12);
+}
+
+.wish-waiting {
+  position: relative;
+  border: 1px dashed rgb(176 138 62 / 0.35);
+  border-radius: 3px;
+}
+
+.wish-flame {
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 1.125rem;
+  height: 1.5rem;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+
+.wish-flame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 6px rgb(255 190 100 / 0.8));
+}
+
+.wish-card[data-flicker] .wish-flame svg {
+  animation: wish-flicker var(--flicker) ease-in-out infinite alternate;
+}
+
+/* The cards rise in, newest first, and each flame catches after its card. */
+.leaf[data-settle="play"] .leaf-front .wish-card[data-settle] {
+  animation-delay: calc(var(--card, 0) * 90ms + 0.3s);
+}
+
+.leaf[data-settle="pending"] .wish-flame {
+  opacity: 0;
+}
+
+.leaf[data-settle="play"] .wish-flame {
+  animation: wish-flame-catch 0.7s ease-out calc(var(--card, 0) * 90ms + 0.65s)
+    both;
+}
+
+/* A wish that arrives while the page is open glows as it comes in. */
+.leaf[data-settle="play"] .leaf-front .wish-card[data-settle][data-new] {
+  animation:
+    settle-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    wish-new 2.6s ease-out both;
+}
+
+.leaf[data-settle="play"] .wish-card[data-new] .wish-flame {
+  animation-delay: 0.3s;
+}
+
+/* The spark from a new wish's flame to its lamp. */
+.wish-spark {
+  position: fixed;
+  top: -0.2rem;
+  left: -0.2rem;
+  z-index: 60;
+  width: 0.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff3d0;
+  box-shadow:
+    0 0 6px 2px rgb(255 214 150 / 0.9),
+    0 0 16px 6px rgb(255 180 90 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The button to write stays at the foot, and the cards fade out before
+   they reach it as they scroll under it. */
+.wish-pill {
+  box-shadow:
+    0 0 0 6px rgb(30 6 9 / 0.65),
+    0 0 26px 6px rgb(255 190 100 / 0.28);
+}
+
+.wishes-open > .reading[data-more] {
+  --fade-below: 6rem;
+}
+
+.leaf[data-settle="play"] .leaf-front .wish-pill[data-settle] {
+  animation-delay: 0.5s;
+}
+
+.wish-sheet[open] {
+  animation: wish-sheet-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wish-sheet::backdrop {
+  background: rgb(8 2 3 / 0.7);
+  animation: backdrop-in 0.35s ease;
+}
+
+@keyframes wish-flicker {
+  35% {
+    scale: 0.94 1.05;
+    opacity: 0.9;
+  }
+  70% {
+    scale: 1.04 0.97;
+  }
+  to {
+    scale: 0.97 1.03;
+    opacity: 0.95;
+  }
+}
+
+@keyframes wish-flame-catch {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+
+@keyframes wish-new {
+  from {
+    border-color: rgb(255 214 150 / 0.9);
+    box-shadow:
+      inset 0 0 0 4px rgb(43 10 13 / 0.5),
+      inset 0 0 0 5px rgb(255 214 150 / 0.35),
+      0 0 30px 2px rgb(255 190 100 / 0.4);
+  }
+}
+
+@keyframes wish-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-flame svg,
+  .wish-sheet[open],
+  .wish-sheet::backdrop {
+    animation: none !important;
   }
 }

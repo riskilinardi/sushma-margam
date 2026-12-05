@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
-import { useIsCurrent } from "../Book";
+import { useId, type CSSProperties } from "react";
 import "./wishes.css";
 
 // As many as the beads of a mala, in pairs, one on each side of the arch.
@@ -29,24 +28,22 @@ const lamps = Array.from({ length: LAMPS }, (_, k) => {
   };
 });
 
+export const LAMP_COUNT = LAMPS;
+
 type WishLampsProps = {
   // How many wishes there are; null until they have loaded.
   lit: number | null;
+  // How many there were when the page was arrived at.
+  arrived: number;
   className?: string;
 };
 
 // Every wish lights a lamp on the arch. When the page settles a light
 // climbs both sides of the arch from its feet, and each lit lamp catches as
 // the light reaches it; a lamp lit while the page is open, such as the
-// guest's own, catches at once.
-export function WishLamps({ lit, className = "" }: WishLampsProps) {
+// guest's own, catches as the spark from its wish reaches it.
+export function WishLamps({ lit, arrived, className = "" }: WishLampsProps) {
   const glow = useId();
-  const current = useIsCurrent();
-  // How many were lit when the page was arrived at.
-  const [arrival, setArrival] = useState({ current, lit });
-  if (arrival.current !== current || (arrival.lit === null && lit !== null)) {
-    setArrival({ current, lit });
-  }
 
   return (
     <svg
@@ -89,7 +86,8 @@ export function WishLamps({ lit, className = "" }: WishLampsProps) {
             cy={y}
             r="1.5"
             className="wish-lamp"
-            data-live={k >= (arrival.lit ?? 0) || undefined}
+            data-lamp={k}
+            data-live={k >= arrived || undefined}
             style={{ "--height": height } as CSSProperties}
           />
         ))}
