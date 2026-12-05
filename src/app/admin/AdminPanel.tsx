@@ -34,9 +34,9 @@ const fieldClass =
 const labelClass =
   "font-display text-[0.65rem] tracking-[0.3em] text-gold-200 uppercase";
 
-// For running the evening from a phone: open the guestbook, remove a wish,
-// choose the music, add photos to the gallery. Only emails in public.admins
-// can change anything.
+// For running the evening from a phone: hold the show on if it runs late,
+// open the guestbook, remove a wish, choose the music, add photos to the
+// gallery. Only emails in public.admins can change anything.
 export function AdminPanel() {
   const [session, setSession] = useState<Session | null | undefined>();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
@@ -84,6 +84,7 @@ export function AdminPanel() {
           <p className="mt-3 text-center text-sm text-ivory/70">
             Signed in as {session.user.email}
           </p>
+          <ShowControls />
           <GuestbookControls />
           <MusicControls />
           <GalleryControls />
@@ -211,12 +212,48 @@ function GuestbookControls() {
 // The bucket refuses anything bigger.
 const MAX_SONG_MB = 15;
 
+// The site keeps to the show's hours by itself: every phone goes quiet and
+// the cover says she's on stage. The switch is for a show that starts
+// early or runs late.
+function ShowControls() {
+  const { showOn } = useStage();
+  const onStage = useResting(showOn);
+  const [saving, setSaving] = useState(false);
+
+  async function toggle() {
+    setSaving(true);
+    try {
+      await setShowOn(!showOn);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Panel title="The show">
+      <div className="flex items-center justify-between gap-4">
+        <p>{onStage ? "On stage now. Phones are quiet." : "Not on stage."}</p>
+        <Switch
+          on={showOn}
+          label="The show is on"
+          disabled={saving}
+          onClick={toggle}
+        />
+      </div>
+      <p className="mt-2 text-sm text-ivory/70">
+        From {formatTime(event.startsAt)} to {formatTime(event.endsAt)} this
+        happens by itself: every phone goes quiet and the cover says she is on
+        stage. If the show starts early or runs late, turn this on, then off
+        when it ends.
+      </p>
+    </Panel>
+  );
+}
+
 function MusicControls() {
-  const { track, volume, showOn } = useStage();
-  const resting = useResting(showOn);
+  const { track, volume } = useStage();
   const [listening, setListening] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   // Played the way guests hear it, through the book's own player.
@@ -255,18 +292,6 @@ function MusicControls() {
       setUploading(false);
     }
   }
-
-  async function toggleShow() {
-    setSaving(true);
-    try {
-      await setShowOn(!showOn);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const start = formatTime(event.startsAt);
-  const end = formatTime(event.endsAt);
 
   return (
     <Panel title="Music">
@@ -348,22 +373,6 @@ function MusicControls() {
           {uploading ? "Uploading…" : track ? "Replace the song" : "Upload"}
         </button>
       </form>
-
-      <div className="mt-6 flex items-center justify-between gap-4 border-t border-gold-500/20 pt-5">
-        <p>
-          {resting ? "Quiet now on every phone." : "Sound is on for guests."}
-        </p>
-        <Switch
-          on={showOn}
-          label="Quiet for the show"
-          disabled={saving}
-          onClick={toggleShow}
-        />
-      </div>
-      <p className="mt-2 text-sm text-ivory/70">
-        Every phone goes quiet from {start} to {end} by itself. Turn this on to
-        go quiet earlier, or to stay quiet if the show runs late.
-      </p>
     </Panel>
   );
 }

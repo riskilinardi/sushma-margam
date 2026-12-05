@@ -12,7 +12,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { Ornament } from "@/components/ui/Ornament";
-import { useResting, useStage } from "@/lib/music";
+import { ShowSwitch, useResting, useStage } from "@/lib/music";
 import { Dock } from "./Dock";
 import { Fit, pageBox } from "./Fit";
 import { fan } from "./fx/fan";
@@ -402,87 +402,89 @@ export function Book({ pages, moments = {} }: BookProps) {
 
   return (
     <BookContext value={api}>
-      <div ref={book} inert={!opened} className="book">
-        <div
-          ref={pageArea}
-          className="book-pages"
-          // A mouse drag would otherwise pick up text or a photo and hand
-          // the pointer to the browser, cancelling the page turn.
-          onDragStart={(event) => event.preventDefault()}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-        >
-          {pages.map((page, i) => (
-            <div
-              key={page.name}
-              ref={(element) => {
-                if (element) leaves.current[i] = element;
-              }}
-              role="group"
-              aria-roledescription="page"
-              aria-label={`${page.name}, page ${i + 1} of ${pages.length}`}
-              inert={i !== index}
-              data-active={i === index || undefined}
-              className="leaf"
-            >
-              <div className="leaf-front">
-                <PageFrame />
-                <PageContext
-                  value={{
-                    nearby: opened && Math.abs(i - index) <= 1,
-                    current: opened && i === index,
-                  }}
-                >
-                  {page.fill ? (
-                    <div className={pageBox}>{page.content}</div>
-                  ) : (
-                    <Fit>{page.content}</Fit>
-                  )}
-                  {page.over}
-                </PageContext>
-                <div data-overlay="shadow" />
-                <div data-overlay="shade" />
-                <div data-overlay="sheen" />
+      <ShowSwitch value={showOn}>
+        <div ref={book} inert={!opened} className="book">
+          <div
+            ref={pageArea}
+            className="book-pages"
+            // A mouse drag would otherwise pick up text or a photo and hand
+            // the pointer to the browser, cancelling the page turn.
+            onDragStart={(event) => event.preventDefault()}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+          >
+            {pages.map((page, i) => (
+              <div
+                key={page.name}
+                ref={(element) => {
+                  if (element) leaves.current[i] = element;
+                }}
+                role="group"
+                aria-roledescription="page"
+                aria-label={`${page.name}, page ${i + 1} of ${pages.length}`}
+                inert={i !== index}
+                data-active={i === index || undefined}
+                className="leaf"
+              >
+                <div className="leaf-front">
+                  <PageFrame />
+                  <PageContext
+                    value={{
+                      nearby: opened && Math.abs(i - index) <= 1,
+                      current: opened && i === index,
+                    }}
+                  >
+                    {page.fill ? (
+                      <div className={pageBox}>{page.content}</div>
+                    ) : (
+                      <Fit>{page.content}</Fit>
+                    )}
+                    {page.over}
+                  </PageContext>
+                  <div data-overlay="shadow" />
+                  <div data-overlay="shade" />
+                  <div data-overlay="sheen" />
+                </div>
+                <div className="leaf-back">
+                  <PageFrame />
+                  <Ornament className="absolute inset-0 justify-center" />
+                  <div data-overlay="back-shade" />
+                </div>
               </div>
-              <div className="leaf-back">
-                <PageFrame />
-                <Ornament className="absolute inset-0 justify-center" />
-                <div data-overlay="back-shade" />
-              </div>
-            </div>
-          ))}
+            ))}
 
-          {opened && index === 0 && !turned && (
-            <div aria-hidden="true" className="page-curl" />
-          )}
-          <div ref={pageLayer} className="fx-layer" />
+            {opened && index === 0 && !turned && (
+              <div aria-hidden="true" className="page-curl" />
+            )}
+            <div ref={pageLayer} className="fx-layer" />
+          </div>
+
+          <Dock
+            pages={pages}
+            current={index}
+            sound={sound}
+            resting={resting}
+            playing={opened && sound ? track : null}
+            onGo={go}
+            onToggleSound={toggleSound}
+          />
         </div>
 
-        <Dock
-          pages={pages}
-          current={index}
-          sound={sound}
-          resting={resting}
-          playing={opened && sound ? track : null}
-          onGo={go}
-          onToggleSound={toggleSound}
-        />
-      </div>
-
-      <div ref={screenLayer} className="fx-layer fx-screen" />
-      {!opened && (
-        <LampIntro
-          ref={lamp}
-          lit={lit}
-          sound={sound}
-          resting={resting}
-          track={track}
-          onLight={light}
-          onToggleSound={toggleSound}
-        />
-      )}
+        <div ref={screenLayer} className="fx-layer fx-screen" />
+        {!opened && (
+          <LampIntro
+            ref={lamp}
+            lit={lit}
+            sound={sound}
+            resting={resting}
+            track={track}
+            onLight={light}
+            onToggleSound={toggleSound}
+          />
+        )}
+      </ShowSwitch>
     </BookContext>
   );
 }

@@ -32,9 +32,10 @@ insert into public.settings default values on conflict do nothing;
 alter table public.settings enable row level security;
 
 -- The music played under the book, chosen in /admin (the file is in the
--- public "music" bucket), how loud it plays, and the switch that keeps every
--- phone quiet during the show. The site also goes quiet by the clock for
--- the show's hours; the switch is for starting early or running late.
+-- public "music" bucket), how loud it plays, and the show switch. During
+-- the show every phone goes quiet and the cover says she's on stage; the
+-- site does that by the clock for the show's hours, and the switch is for
+-- a show that starts early or runs late.
 alter table public.settings add column if not exists music_path text;
 alter table public.settings add column if not exists music_title text;
 alter table public.settings add column if not exists music_artist text;

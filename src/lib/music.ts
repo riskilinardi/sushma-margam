@@ -1,4 +1,10 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { event } from "@/content/event";
 import { getSupabase } from "./client";
 
@@ -37,6 +43,8 @@ function trackFrom(settings: StageSettings): Track | null {
 // switch is on, kept live. The track is null until it loads, and if there
 // is none.
 export function useStage() {
+  // Each caller listens on its own channel; two can't share one name.
+  const id = useId();
   const [track, setTrack] = useState<Track | null>(null);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [showOn, setShowOn] = useState(false);
@@ -62,7 +70,7 @@ export function useStage() {
         });
 
       const channel = supabase
-        .channel("stage")
+        .channel(`stage${id}`)
         .on(
           "postgres_changes",
           { event: "UPDATE", schema: "public", table: "settings" },
@@ -76,10 +84,14 @@ export function useStage() {
       cancelled = true;
       stop?.();
     };
-  }, []);
+  }, [id]);
 
   return { track, volume, showOn };
 }
+
+// The show switch, handed down the book so the cover can say she's on
+// stage for as long as it's on.
+export const ShowSwitch = createContext(false);
 
 // The show's hours, when the site keeps quiet on every phone by itself.
 // Checked again at each end of them and whenever the page comes back into
@@ -113,8 +125,8 @@ function atShowEdges(changed: () => void) {
   };
 }
 
-// Whether the site should be quiet: during the show's hours, or while the
-// show switch in /admin is on.
+// Whether the show is on, and so the site quiet: during the show's hours,
+// or while the show switch in /admin is on.
 export function useResting(showOn: boolean) {
   return useSyncExternalStore(atShowEdges, duringShow, () => false) || showOn;
 }

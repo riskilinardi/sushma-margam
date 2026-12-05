@@ -92,7 +92,8 @@ export function CoverPage() {
           </p>
         </div>
         <Countdown
-          to={event.startsAt}
+          startsAt={event.startsAt}
+          endsAt={event.endsAt}
           label="The curtain rises in"
           className="mt-4 flex flex-col items-center lg:mt-0 lg:items-end"
         />

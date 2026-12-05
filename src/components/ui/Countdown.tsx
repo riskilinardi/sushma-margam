@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { use, useSyncExternalStore } from "react";
+import { ShowSwitch } from "@/lib/music";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -32,24 +33,37 @@ const labelClass =
   "font-display text-[0.6rem] tracking-[0.35em] text-gold-200/85 uppercase lg:text-[0.65rem]";
 
 type CountdownProps = {
-  to: Date;
+  startsAt: Date;
+  endsAt: Date;
   // Shown above the digits while counting down.
   label?: string;
   className?: string;
 };
 
-export function Countdown({ to, label, className = "" }: CountdownProps) {
+export function Countdown({
+  startsAt,
+  endsAt,
+  label,
+  className = "",
+}: CountdownProps) {
   const now = useSyncExternalStore(subscribe, getMinute, getServerMinute);
-  const remaining = now === null ? null : to.getTime() - now;
+  // Turned on in /admin if the show starts early or runs late.
+  const held = use(ShowSwitch);
+  const remaining = now === null ? null : startsAt.getTime() - now;
 
-  // From the moment the curtain rises, and for good after, the same place
-  // gives thanks instead.
-  if (remaining !== null && remaining <= 0) {
+  // Once the curtain rises the same place says she's on stage, and when
+  // the show is over, gives thanks.
+  if (now !== null && (held || now >= startsAt.getTime())) {
+    const onStage = held || now < endsAt.getTime();
     return (
       <div className={className}>
-        <p className={labelClass}>With gratitude</p>
+        <p className={labelClass}>
+          {onStage ? "The curtain has risen" : "With gratitude"}
+        </p>
         <p className="mt-1 text-xl text-ivory/85 italic lg:text-2xl">
-          Thank you for celebrating with us
+          {onStage
+            ? "She is on stage now"
+            : "Thank you for celebrating with us"}
         </p>
       </div>
     );
