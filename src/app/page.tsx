@@ -1,6 +1,5 @@
 import { Book, type BookPage } from "@/components/book/Book";
 import { CoverPage } from "@/components/book/pages/CoverPage";
-import { GalleryPage } from "@/components/book/pages/GalleryPage";
 import { ItemPage } from "@/components/book/pages/ItemPage";
 import { LetterPage } from "@/components/book/pages/LetterPage";
 import { LyricsPage } from "@/components/book/pages/LyricsPage";
@@ -20,10 +19,10 @@ const pages: BookPage[] = [
   // Her story, a chapter to a page, listed in the contents as her
   // thank-yous are.
   ...story.map((chapter, index) => ({
-    name: index === 0 ? "Her Story" : chapter.title,
+    name: index === 0 ? "My Story" : chapter.title,
     content: <StoryPage chapter={chapter} number={index + 1} />,
     fill: true,
-    under: index === 0 ? undefined : "Her Story",
+    under: index === 0 ? undefined : "My Story",
   })),
   { name: "Her Teachers", content: <TeachersPage /> },
   { name: "Programme", content: <ProgrammePage /> },
@@ -34,7 +33,6 @@ const pages: BookPage[] = [
     dark: true,
     under: "Programme",
   })),
-  { name: "Gallery", content: <GalleryPage />, fill: true },
   { name: "Lyrics", content: <LyricsPage />, fill: true },
   // Her thank-yous. In the contents the first page stands for them all and
   // the other chapters sit under it.
@@ -53,9 +51,8 @@ export default function Home() {
       pages={pages}
       moments={{
         "Cover>Wishes": "ring",
-        // Her outline opens onto her story.
-        "Wishes>Her Story": "her",
-        "*>Lyrics": "fan",
+        // The pleated fan of her costume opens onto her story.
+        "Wishes>My Story": "fan",
       }}
     />
   );

@@ -16,7 +16,6 @@ import { Dock } from "./Dock";
 import { Fit, pageBox } from "./Fit";
 import { fan } from "./fx/fan";
 import { dim } from "./fx/dim";
-import { her } from "./fx/her";
 import { lampLight } from "./fx/lamplight";
 import { ring } from "./fx/ring";
 import { clamp, play, resetLeaf, type Point, type Reveal } from "./fx/shared";
@@ -31,7 +30,7 @@ import {
 } from "./sound";
 import "./book.css";
 
-export type Effect = "silk" | "fan" | "ring" | "her" | "dim" | "fade";
+export type Effect = "silk" | "fan" | "ring" | "dim" | "fade";
 
 export type BookPage = {
   name: string;
@@ -82,7 +81,6 @@ const fade: Reveal = ({ incoming }) =>
 const reveals: Record<Exclude<Effect, "silk">, Reveal> = {
   fan,
   ring,
-  her,
   dim,
   fade,
 };
@@ -121,8 +119,8 @@ function haloOn(page: HTMLElement) {
 
 type BookProps = {
   pages: BookPage[];
-  // Special transitions between named pages, e.g. "Wishes>Lyrics": "fan",
-  // or "*>Lyrics" for every way in. Every other turn is a silk page.
+  // Special transitions between named pages, e.g. "Wishes>My Story": "fan",
+  // or "*>My Story" for every way in. Every other turn is a silk page.
   moments?: Record<string, Effect>;
 };
 
@@ -283,6 +281,9 @@ export function Book({ pages, moments = {} }: BookProps) {
 
   function onPointerDown(event: PointerEvent) {
     if (busy.current || !event.isPrimary) return;
+    // A drag in a text box selects or moves through its text, and one in a
+    // dialog over the page belongs to the dialog.
+    if ((event.target as Element).closest("input, textarea, dialog")) return;
     gesture.current = {
       pointer: event.pointerId,
       startX: event.clientX,

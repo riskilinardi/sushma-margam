@@ -76,7 +76,7 @@ export const letter: Chapter[] = [
         to: "Sushma’s Margam Motomamis",
         aside: "Vaishnavi, Prisha, Ashwathi, Bhavna, Theekshaa, Sandiya",
         words: [
-          "My fellow dancers who proved that Divas can in fact do it all – holding down the chaos behind the scenes, and looking stunning all at once. Thank you for running the show so I could simply just… dance.",
+          "My fellow dancers who proved that Divas can in fact do it all – holding down the chaos behind the scenes, and look stunning all at once. Thank you for running the show so I could simply just… dance.",
         ],
       },
       {
@@ -118,12 +118,6 @@ export const letter: Chapter[] = [
         aside: "Beyoncé, Lady Gaga, and Rosalía",
         words: [
           "For reminding me to ‘Marry the Night’ through every class, to dance simply ‘porque me nace’ – the art is within me, and to step on stage knowing ‘I’m That Girl’.",
-        ],
-      },
-      {
-        to: "Bible’83",
-        words: [
-          "Proof that simply showing up is its own kind of love. Thank you for your presence, and turning an empty hall into a home I always feel safe and comfortable in.",
         ],
       },
     ],

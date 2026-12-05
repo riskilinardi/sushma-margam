@@ -19,7 +19,7 @@ export function StoryPage({ chapter, number }: StoryPageProps) {
     <Reading className="relative h-full">
       <div className="mx-auto my-auto w-full max-w-md py-5 lg:max-w-2xl">
         <PageHeading
-          eyebrow={`Her Story · ${numerals[number - 1]}`}
+          eyebrow={`My Story · ${numerals[number - 1]}`}
           title={chapter.title}
         />
         <div
